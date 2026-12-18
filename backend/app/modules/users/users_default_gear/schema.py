@@ -37,6 +37,9 @@ class UserDefaultGearBase(BaseModel):
         snowboard_gear_id: Default gear for snowboard
             activities.
         windsurf_gear_id: Default gear for windsurf activities.
+        unicycle_gear_id: Default gear for unicycle activities.
+        mountain_unicycle_gear_id: Default gear for mountain unicycle
+            activities.
     """
 
     run_gear_id: uuid.UUID | None = Field(
@@ -98,6 +101,14 @@ class UserDefaultGearBase(BaseModel):
     windsurf_gear_id: uuid.UUID | None = Field(
         default=None,
         description="Default gear for windsurf activities",
+    )
+    unicycle_gear_id: uuid.UUID | None = Field(
+        default=None,
+        description="Default gear for unicycle activities",
+    )
+    mountain_unicycle_gear_id: uuid.UUID | None = Field(
+        default=None,
+        description="Default gear for mountain unicycle activities",
     )
 
     model_config = ConfigDict(

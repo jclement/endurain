@@ -89,6 +89,8 @@ _PUT_OPTIONAL_FIELDS: dict[str, str] = {
     "PUT /profile/goals/{goal_id}: goal_distance": "cleared when omitted; a goal type uses one target",
     "PUT /profile/goals/{goal_id}: goal_duration": "cleared when omitted; a goal type uses one target",
     "PUT /profile/goals/{goal_id}: goal_elevation": "cleared when omitted; a goal type uses one target",
+    "PUT /profile/watch-profile-rules/{rule_id}: activity_type": "cleared when omitted; a rule sets type, gear or both",
+    "PUT /profile/watch-profile-rules/{rule_id}: gear_id": "cleared when omitted; a rule sets type, gear or both",
     "PUT /server-settings: geocoding_api_key": "write-only secret, kept when omitted",
     "PUT /server-settings: tileserver_api_key": "write-only secret, kept when omitted",
     "PUT /server-settings/email/settings: password": "write-only secret, kept when omitted",

@@ -1463,6 +1463,7 @@ def _assemble_session(
         tracker_manufacturer=_cut(recording.manufacturer, _MAX_TEXT_LENGTH),
         tracker_model=_cut(recording.product, _MAX_TEXT_LENGTH),
         total_cycles=summary.total_cycles,
+        sport_profile_name=_cut(session.sport_profile_name, _MAX_TEXT_LENGTH),
         start_latitude=streams.start_position[0] if streams.start_position else None,
         start_longitude=streams.start_position[1] if streams.start_position else None,
     )

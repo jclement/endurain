@@ -27,6 +27,9 @@ endurain.onewheelgeek.net (echocity `/docker/endurain`).
 
 ## What the fork adds
 
-- Unicycle and Mountain Unicycle activity types (planned).
-- Gear and type chosen from the watch's activity profile name in the FIT file (planned).
+- Unicycle (9000) and Mountain Unicycle (9001) activity types, ridden like bikes in the stats, each with its own
+  default gear.
+- Gear and type chosen from the watch's activity profile name in the FIT file: `activities.sport_profile_name` and the
+  per-user rules of `/profile/watch-profile-rules` (`modules/users/users_watch_profile_rules`), set under Settings →
+  Profile → Watch activity rules. Migration `alembic/versions/owg/owg_1_unicycle_and_watch_profile_rules.py`.
 - Publish to Strava when an activity becomes public, and keep the Strava copy in step afterwards (planned).

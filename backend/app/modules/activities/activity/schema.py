@@ -146,6 +146,8 @@ class ActivityFields(BaseModel):
         tracker_manufacturer: Device manufacturer name.
         tracker_model: Device model name.
         total_cycles: Total number of cycles (e.g., pedal strokes) recorded.
+        sport_profile_name: Name of the watch activity profile the activity was recorded with, as its FIT file
+            gives it.
     """
 
     model_config = ConfigDict(from_attributes=True, extra="forbid")
@@ -219,6 +221,11 @@ class ActivityFields(BaseModel):
     tracker_model: str | None = Field(default=None, max_length=250)
     total_cycles: int | None = Field(
         default=None, ge=0, description="Number of cycles recorded, such as pedal strokes or strides"
+    )
+    sport_profile_name: str | None = Field(
+        default=None,
+        max_length=250,
+        description="Name of the watch activity profile the activity was recorded with, as its FIT file gives it",
     )
 
     @field_validator("timezone", mode="after")

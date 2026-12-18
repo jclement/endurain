@@ -101,6 +101,7 @@ import modules.users.users.router as users_router
 import modules.users.users_default_gear.router as users_default_gear_router
 import modules.users.users_goals.router as users_goals_router
 import modules.users.users_profile.router as users_profile_router
+import modules.users.users_watch_profile_rules.router as users_watch_profile_rules_router
 import modules.websocket.router as websocket_router
 from tests._factories.users import make_user
 
@@ -262,6 +263,15 @@ _TIERED_ENDPOINTS = [
     pytest.param(users_goals_router.create_user_goal, core_rate_limit.WRITE, id="goal-create"),
     pytest.param(users_goals_router.update_user_goal, core_rate_limit.WRITE, id="goal-update"),
     pytest.param(users_goals_router.delete_user_goal, core_rate_limit.WRITE, id="goal-delete"),
+    pytest.param(
+        users_watch_profile_rules_router.create_watch_profile_rule, core_rate_limit.WRITE, id="watch-rule-create"
+    ),
+    pytest.param(
+        users_watch_profile_rules_router.update_watch_profile_rule, core_rate_limit.WRITE, id="watch-rule-update"
+    ),
+    pytest.param(
+        users_watch_profile_rules_router.delete_watch_profile_rule, core_rate_limit.WRITE, id="watch-rule-delete"
+    ),
     pytest.param(users_default_gear_router.edit_user_default_gear, core_rate_limit.WRITE, id="default-gear-edit"),
     pytest.param(
         ingestion_router.create_activity_with_uploaded_file,

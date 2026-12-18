@@ -84,6 +84,7 @@ class Activity(UpdatedAtMixin, Base):
         hide_gear: Hide gear from others.
         tracker_manufacturer: Device manufacturer.
         tracker_model: Device model.
+        sport_profile_name: Name of the watch activity profile the activity was recorded with.
         map_thumbnail_path: Path to the static map thumbnail.
         dedup_key: Legacy idempotency key, neither written nor read: ``activity_sources`` identifies re-imports.
         sources: The activity's sources, the best first.
@@ -423,6 +424,11 @@ class Activity(UpdatedAtMixin, Base):
     total_cycles: Mapped[int | None] = mapped_column(
         nullable=True,
         comment=("Total number of cycles (e.g., pedal strokes) recorded"),
+    )
+    sport_profile_name: Mapped[str | None] = mapped_column(
+        String(250),
+        nullable=True,
+        comment="Watch activity profile the activity was recorded with (FIT session sport_profile_name)",
     )
     dedup_key: Mapped[str | None] = mapped_column(
         String(255),

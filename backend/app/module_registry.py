@@ -138,6 +138,8 @@ import modules.users.users_profile.contracts as users_profile_contracts
 import modules.users.users_profile.integration_service as users_profile_integration
 import modules.users.users_profile.scheduled_jobs as users_profile_scheduled_jobs
 import modules.users.users_profile.subscriber_registry as users_profile_subscriber_registry
+import modules.users.users_watch_profile_rules.constants as users_watch_profile_rules_constants
+import modules.users.users_watch_profile_rules.integration_service as users_watch_profile_rules_integration
 import modules.websocket.subscriber_registry as websocket_subscriber_registry
 
 logger = core_logger.get_logger(__name__)
@@ -756,6 +758,14 @@ def configure_user_contributors() -> None:
     users_contributor_registry.register_profile_section(health_water_integration.profile_section())
     users_contributor_registry.register_profile_section(health_fasting_integration.profile_section())
     users_contributor_registry.register_profile_section(health_poop_integration.profile_section())
+    # owg fork: last, after the gears whose ids its rules read.
+    users_contributor_registry.register_profile_section(
+        users_profile_contracts.ProfileRecordsSection(
+            key=users_watch_profile_rules_constants.PROFILE_ARCHIVE_KEY,
+            export=users_watch_profile_rules_integration.list_rules,
+            restore=users_watch_profile_rules_integration.restore_profile_rules,
+        )
+    )
 
 
 def register_bus_subscribers(events: EventBusProvider) -> None:

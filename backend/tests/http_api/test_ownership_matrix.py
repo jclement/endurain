@@ -44,6 +44,7 @@ import modules.health.health_weight.models as weight_models
 import modules.notifications.models as notification_models
 import modules.users.users.models as user_models
 import modules.users.users_goals.models as goal_models
+import modules.users.users_watch_profile_rules.models as watch_profile_rule_models
 from tests._factories import activities as activity_factories
 from tests._factories import api_keys as api_key_factories
 from tests._factories import devices as device_factories
@@ -54,6 +55,7 @@ from tests._factories import health as health_factories
 from tests._factories import identity_links as identity_link_factories
 from tests._factories import jobs as job_factories
 from tests._factories import notifications as notification_factories
+from tests._factories import watch_profile_rules as watch_profile_rule_factories
 from tests._factories.users import PASSWORD, make_user
 
 _IF_MATCH = {"If-Match": '"1"'}
@@ -142,6 +144,7 @@ def world(committed_sessions, sign_in) -> World:
         poop = health_factories.make_health_poop(db, a.id)
         fasting = health_factories.make_health_fasting(db, a.id)
         goal = goal_factories.make_goal(db, a.id)
+        watch_rule = watch_profile_rule_factories.make_watch_profile_rule(db, a.id)
         notification = notification_factories.make_notification(db, a.id)
         follower_factories.make_follow(db, follower.id, a.id, accepted=True)
         follower_factories.make_follow(db, requester.id, a.id, accepted=False)
@@ -168,6 +171,7 @@ def world(committed_sessions, sign_in) -> World:
         "health_poop_id": poop.id,
         "health_fasting_id": fasting.id,
         "goal_id": goal.id,
+        "rule_id": watch_rule.id,
         "notification_id": notification.id,
         "session_id": a_second_session.session_id,
         "device_id": device_id,
@@ -202,6 +206,7 @@ def world(committed_sessions, sign_in) -> World:
         (poop_models.HealthPoop, "id", poop.id),
         (fasting_models.HealthFasting, "id", fasting.id),
         (goal_models.UsersGoal, "id", goal.id),
+        (watch_profile_rule_models.UsersWatchProfileRule, "id", watch_rule.id),
         (notification_models.Notification, "id", notification.id),
         (session_models.UsersSessions, "id", a_second_session.session_id),
         (device_models.KnownDevice, "id", device_id),
@@ -304,6 +309,12 @@ CASES: list[Case] = [
         body={"interval": "weekly", "activity_type": "run", "goal_type": "distance", "goal_distance": 1},
     ),
     Case("DELETE /profile/goals/{goal_id}"),
+    Case("GET /profile/watch-profile-rules/{rule_id}"),
+    Case(
+        "PUT /profile/watch-profile-rules/{rule_id}",
+        body={"profile_name": "hijacked", "activity_type": "ride"},
+    ),
+    Case("DELETE /profile/watch-profile-rules/{rule_id}"),
     Case("GET /notifications/{notification_id}"),
     Case("POST /notifications/{notification_id}/read"),
     Case("DELETE /notifications/{notification_id}"),
