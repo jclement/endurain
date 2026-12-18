@@ -2,6 +2,8 @@
 
 from enum import StrEnum
 
+import modules.activities.activity.bulk_edit_constants as activity_bulk_edit_constants
+
 
 class SyncStatus(StrEnum):
     """Where an activity's Strava sync is.
@@ -37,6 +39,12 @@ class StravaVisibility(StrEnum):
 
 #: The activity columns whose change is pushed to a synced Strava activity.
 PUSHED_FIELDS = frozenset(("name", "description", "activity_type", "gear_id", "visibility"))
+
+#: The ``activity.updated`` sources that are the owner's own edits: the single activity edit (``PATCH
+#: /activities/{id}``, which the activity page's gear card also uses) and the bulk visibility edit. Only these are
+#: pushed; ingestion, recomputes, merges, provider gear syncs, migrations and every other background write publish
+#: other sources and are never pushed, so a value Endurain derived cannot overwrite what Strava holds.
+USER_EDIT_SOURCES = frozenset(("api:edit_activity", activity_bulk_edit_constants.BULK_EDIT_SOURCE))
 
 #: The Strava ``sport_type`` of each stored Endurain activity type. Keyed by the stored integer so the fork's own
 #: types (9000 and up) can be listed before the enum that names them is merged. A type that is missing is uploaded
@@ -112,14 +120,8 @@ STRAVA_ACTIVITY_URL = "https://www.strava.com/activities/{strava_activity_id}"
 #: Syncs the scheduled pass works on per run, which bounds its Strava calls under the 15-minute rate limit.
 PROCESS_BATCH_SIZE = 20
 
-#: Synced activities the reconciliation pass compares per page.
-RECONCILE_PAGE_SIZE = 200
-
 #: Minutes between runs of the pass that uploads, polls and pushes.
 PROCESS_MINUTES = 1
-
-#: Minutes between runs of the pass that finds synced activities changed without an event.
-RECONCILE_MINUTES = 60
 
 #: Seconds before the first retry of a failed Strava call; each further failure doubles it up to the cap.
 RETRY_BASE_SECONDS = 60

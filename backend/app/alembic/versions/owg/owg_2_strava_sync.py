@@ -1,8 +1,9 @@
 """Add the owg fork's Strava sync of an activity
 
 ``owg_strava_sync`` holds one row per activity its owner asked to sync to Strava, and per activity that came from
-Strava once one of its pushed fields changed: where the upload is, the Strava activity it became, and the hash of the
-fields last pushed. The row cascades with the activity and its owner. Upstream tables are not changed.
+Strava once its owner edited a pushed field: where the upload is, the Strava activity it became, and the fields the
+owner changed that are not pushed yet. The row cascades with the activity and its owner. Upstream tables are not
+changed.
 
 The downgrade drops the table.
 
@@ -70,13 +71,14 @@ def upgrade() -> None:
             "push_requested_at",
             sa.DateTime(timezone=True),
             nullable=True,
-            comment="When a pushed field changed without being pushed yet; null when Strava is in step",
+            comment="When the owner last changed a field not pushed yet; null when nothing waits",
         ),
         sa.Column(
-            "last_pushed_hash",
-            sa.String(length=64),
-            nullable=True,
-            comment="SHA-256 of the fields last pushed to Strava",
+            "pending_fields",
+            sa.ARRAY(sa.String(length=32)),
+            server_default=sa.text("'{}'"),
+            nullable=False,
+            comment="Activity columns the owner changed that are not pushed to Strava yet",
         ),
         sa.Column(
             "last_error", sa.String(length=500), nullable=True, comment="Why the upload or the latest push failed"

@@ -1,9 +1,10 @@
 """Persistence of the activities' Strava syncs. Every write stages; the caller commits."""
 
 import uuid
+from collections.abc import Collection
 from datetime import datetime
 
-from sqlalchemy import and_, case, func, or_, select, update
+from sqlalchemy import and_, case, func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -75,15 +76,21 @@ def request_upload(
 
 
 def adopt_synced(
-    activity_id: uuid.UUID, user_id: uuid.UUID, strava_activity_id: int, push_requested_at: datetime, db: Session
+    activity_id: uuid.UUID,
+    user_id: uuid.UUID,
+    strava_activity_id: int,
+    fields: Collection[str],
+    requested_at: datetime,
+    db: Session,
 ) -> None:
-    """Stage a synced row for an activity Strava already holds, unless the activity has a sync.
+    """Stage a synced row for an activity Strava already holds, with the owner's changed fields to push.
 
     Args:
         activity_id: The activity.
         user_id: The activity's owner.
         strava_activity_id: The Strava activity it came from.
-        push_requested_at: When the change to push happened.
+        fields: The activity columns the owner changed.
+        requested_at: When they changed them.
         db: Database session.
     """
     db.execute(
@@ -95,27 +102,31 @@ def adopt_synced(
             requested_visibility=owg_strava_publish_constants.StravaVisibility.DEFAULT.value,
             strava_activity_id=strava_activity_id,
             attempts=0,
-            push_requested_at=push_requested_at,
+            pending_fields=sorted(fields),
+            push_requested_at=requested_at,
         )
         .on_conflict_do_nothing(index_elements=["activity_id"])
     )
     db.flush()
 
 
-def request_push(activity_id: uuid.UUID, requested_at: datetime, db: Session) -> None:
-    """Stage that a synced activity has a change to push.
+def _locked(activity_id: uuid.UUID, db: Session) -> owg_strava_publish_models.StravaSync:
+    """Return a sync row, holding its row lock until the transaction ends."""
+    return db.execute(select(_Model).where(_Model.activity_id == activity_id).with_for_update()).scalar_one()
+
+
+def add_pending_fields(activity_id: uuid.UUID, fields: Collection[str], requested_at: datetime, db: Session) -> None:
+    """Stage that the owner changed fields of an activity that has a sync, to push once Strava holds it.
 
     Args:
         activity_id: The activity.
-        requested_at: When the change happened.
+        fields: The activity columns the owner changed.
+        requested_at: When they changed them.
         db: Database session.
     """
-    db.execute(
-        update(_Model)
-        .where(_Model.activity_id == activity_id, _Model.status == _Status.SYNCED.value)
-        .values(push_requested_at=requested_at)
-        .execution_options(synchronize_session=False)
-    )
+    row = _locked(activity_id, db)
+    row.pending_fields = sorted(set(row.pending_fields) | set(fields))
+    row.push_requested_at = requested_at
     db.flush()
 
 
@@ -142,26 +153,6 @@ def list_due(now: datetime, limit: int, db: Session) -> list[owg_strava_publish_
         .order_by(_Model.updated_at, _Model.activity_id)
         .limit(limit)
     ).scalars()
-    return [owg_strava_publish_serializers.to_record(row) for row in rows]
-
-
-def list_synced_after(
-    after: uuid.UUID | None, limit: int, db: Session
-) -> list[owg_strava_publish_schema.StravaSyncRecord]:
-    """Return one page of the synced activities with nothing waiting to be pushed, in activity id order.
-
-    Args:
-        after: The last activity id of the previous page, or ``None`` for the first.
-        limit: The page size.
-        db: Database session.
-
-    Returns:
-        The page.
-    """
-    stmt = select(_Model).where(_Model.status == _Status.SYNCED.value, _Model.push_requested_at.is_(None))
-    if after is not None:
-        stmt = stmt.where(_Model.activity_id > after)
-    rows = db.execute(stmt.order_by(_Model.activity_id).limit(limit)).scalars()
     return [owg_strava_publish_serializers.to_record(row) for row in rows]
 
 
@@ -197,26 +188,29 @@ def mark_uploading(activity_id: uuid.UUID, upload_id: int, uploaded_at: datetime
     )
 
 
-def mark_synced(activity_id: uuid.UUID, strava_activity_id: int, push_requested_at: datetime, db: Session) -> None:
-    """Stage that Strava holds a synced activity, with every field still to push.
+def mark_synced(
+    activity_id: uuid.UUID, strava_activity_id: int, fields: Collection[str], requested_at: datetime, db: Session
+) -> None:
+    """Stage that Strava holds a synced activity, adding fields to push to those the owner changed meanwhile.
 
     Args:
         activity_id: The activity.
         strava_activity_id: The Strava activity.
-        push_requested_at: When the fields were last known to change: now.
+        fields: The activity columns to push besides those already waiting.
+        requested_at: When the fields were asked for: now.
         db: Database session.
     """
-    _update(
-        activity_id,
-        db,
-        status=_Status.SYNCED.value,
-        strava_activity_id=strava_activity_id,
-        upload_id=None,
-        attempts=0,
-        next_attempt_at=None,
-        last_error=None,
-        push_requested_at=push_requested_at,
-    )
+    row = _locked(activity_id, db)
+    row.status = _Status.SYNCED.value
+    row.strava_activity_id = strava_activity_id
+    row.upload_id = None
+    row.attempts = 0
+    row.next_attempt_at = None
+    row.last_error = None
+    if fields:
+        row.pending_fields = sorted(set(row.pending_fields) | set(fields))
+        row.push_requested_at = requested_at
+    db.flush()
 
 
 def mark_failed(activity_id: uuid.UUID, error: str, db: Session) -> None:
@@ -253,23 +247,21 @@ def defer(activity_id: uuid.UUID, next_attempt_at: datetime, db: Session, *, att
     _update(activity_id, db, **values)
 
 
-def mark_pushed(activity_id: uuid.UUID, pushed_hash: str, seen_push_requested_at: datetime | None, db: Session) -> None:
-    """Stage that the fields were pushed, keeping a change that arrived after they were read.
+def mark_pushed(activity_id: uuid.UUID, seen_push_requested_at: datetime | None, db: Session) -> None:
+    """Stage that the waiting fields were pushed, keeping them when the owner changed one after they were read.
 
     Args:
         activity_id: The activity.
-        pushed_hash: Hash of the pushed fields.
         seen_push_requested_at: The change time the push was made for.
         db: Database session.
     """
+    unchanged = _Model.push_requested_at == seen_push_requested_at
     _update(
         activity_id,
         db,
-        last_pushed_hash=pushed_hash,
         attempts=0,
         next_attempt_at=None,
         last_error=None,
-        push_requested_at=case(
-            (_Model.push_requested_at == seen_push_requested_at, None), else_=_Model.push_requested_at
-        ),
+        pending_fields=case((unchanged, text("'{}'")), else_=_Model.pending_fields),
+        push_requested_at=case((unchanged, None), else_=_Model.push_requested_at),
     )

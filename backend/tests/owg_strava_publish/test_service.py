@@ -1,7 +1,7 @@
 """Syncing an activity to Strava, through the real services and stravalib against a fake Strava HTTP API."""
 
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from email.parser import BytesParser
 from email.policy import HTTP
 
@@ -13,9 +13,14 @@ from jasil.events import new_event
 from sqlalchemy import select
 
 import modules.activities.activity.constants as activity_constants
+import modules.activities.activity.contracts as activity_contracts
 import modules.activities.activity.events as activity_events
+import modules.activities.activity.integration_service as activity_integration
 import modules.activities.activity.models as activity_models
+import modules.activities.activity.schema as activity_schema
+import modules.activities.activity.service as activity_service
 import modules.activities.activity_file_storage.integration_service as activity_file_storage_integration
+import modules.activities.activity_ingestion.migration_service as activity_ingestion_migration
 import modules.gears.gear.integration_service as gears_integration
 import modules.gears.gear.schema as gears_schema
 import modules.owg_strava_publish.audit_actions as owg_strava_publish_audit_actions
@@ -27,7 +32,7 @@ import modules.owg_strava_publish.service as owg_strava_publish_service
 import modules.owg_strava_publish.subscribers as owg_strava_publish_subscribers
 import modules.users.users_integrations.integration_service as user_integrations_integration
 from tests._factories import strava as strava_factories
-from tests._factories.activities import make_activity
+from tests._factories.activities import make_activity, make_activity_at
 from tests._factories.users import make_user
 
 _Status = owg_strava_publish_constants.SyncStatus
@@ -75,6 +80,14 @@ def strava(monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.fixture
+def events(_publish_local_platform) -> list:
+    """The ``activity.updated`` events the bus delivered (best-effort delivery runs inline on commit)."""
+    delivered: list = []
+    _publish_local_platform.events.subscribe(activity_events.ACTIVITY_UPDATED, delivered.append)
+    return delivered
+
+
+@pytest.fixture
 def user(db):
     created = make_user(db)
     strava_factories.link_strava(db, created.id)
@@ -114,7 +127,25 @@ def _row(db, activity_id) -> owg_strava_publish_models.StravaSync | None:
     return db.get(owg_strava_publish_models.StravaSync, activity_id)
 
 
-def _edit(db, activity_id, **values) -> None:
+def _owner_edit(db, events, activity, **values) -> None:
+    """Edit an activity as its owner does (``PATCH /activities/{id}``) and deliver the events it published."""
+    db.expire_all()
+    version = db.get(activity_models.Activity, activity.id).version
+    activity_service.edit_activity(
+        activity.id, activity.user_id, activity_schema.ActivityEdit(**values), db, if_match=f'"{version}"'
+    )
+    _deliver(events)
+
+
+def _deliver(events: list) -> None:
+    """Hand the delivered ``activity.updated`` events to the durable handler, as a worker would, once each."""
+    for event in events:
+        owg_strava_publish_subscribers.request_push_for_event(event)
+    events.clear()
+
+
+def _system_edit(db, activity_id, **values) -> None:
+    """Change an activity the way a background write does, without the owner."""
     db.expire_all()
     row = db.get(activity_models.Activity, activity_id)
     for field, value in values.items():
@@ -122,13 +153,12 @@ def _edit(db, activity_id, **values) -> None:
     db.flush()
 
 
-def _updated(activity, *changed_fields: str) -> None:
-    """Deliver ``activity.updated`` to the durable handler, as the outbox would."""
+def _system_updated(activity, *changed_fields: str, source: str = "ingest:strava_sync") -> None:
     payload = activity_events.ActivityUpdatedPayload(
         activity_id=activity.id, user_id=activity.user_id, changed_fields=list(changed_fields)
     )
     owg_strava_publish_subscribers.request_push_for_event(
-        new_event(activity_events.ACTIVITY_UPDATED, payload.model_dump(mode="json"), source="test")
+        new_event(activity_events.ACTIVITY_UPDATED, payload.model_dump(mode="json"), source=source)
     )
 
 
@@ -205,7 +235,7 @@ class TestUploadToSynced:
             }
         ]
         row = _row(db, activity.id)
-        assert row.push_requested_at is None and row.last_pushed_hash is not None
+        assert (row.push_requested_at, row.pending_fields) == (None, [])
 
         owg_strava_publish_scheduled_jobs.run_process()
         assert len(strava.made("PUT", f"/activities/{_STRAVA_ID}")) == 1
@@ -223,7 +253,9 @@ class TestUploadToSynced:
         form = strava.upload_form()
         assert (form["data_type"], form["file"]) == ("fit", "FIT-BYTES")
 
-    def test_a_duplicate_upload_links_the_activity_strava_already_holds_then_pushes_to_it(self, db, strava, user):
+    def test_a_duplicate_upload_links_the_activity_strava_already_holds_and_leaves_its_values(
+        self, db, strava, user, events
+    ):
         activity = _ride(db, user.id)
         strava.on(
             "POST",
@@ -239,9 +271,12 @@ class TestUploadToSynced:
         owg_strava_publish_scheduled_jobs.run_process()
         row = _row(db, activity.id)
         assert (row.status, row.strava_activity_id, row.last_error) == (_Status.SYNCED, 777, None)
-
         owg_strava_publish_scheduled_jobs.run_process()
-        assert strava.update_bodies(777)[0]["name"] == "Lunch loop"
+        assert strava.made("PUT", "/activities/777") == []
+
+        _owner_edit(db, events, activity, name="Renamed by the owner")
+        owg_strava_publish_scheduled_jobs.run_process()
+        assert strava.update_bodies(777) == [{"name": "Renamed by the owner"}]
 
     def test_a_duplicate_found_while_processing_is_linked_too(self, db, strava, user):
         activity = _ride(db, user.id)
@@ -299,74 +334,110 @@ class TestVisibility:
         assert strava.upload_form()["visibility"] == "followers_only"
 
     def test_an_activity_made_private_after_the_sync_is_pushed_as_only_me_and_never_made_public_again(
-        self, db, strava, user
+        self, db, strava, user, events
     ):
         activity = _ride(db, user.id)
         _synced(db, strava, activity)
         assert "visibility" not in strava.update_bodies(_STRAVA_ID)[0]
 
-        _edit(db, activity.id, visibility=activity_constants.ActivityVisibility.PRIVATE.stored)
-        _updated(activity, "visibility")
+        _owner_edit(db, events, activity, visibility="private")
         owg_strava_publish_scheduled_jobs.run_process()
-        _edit(db, activity.id, visibility=activity_constants.ActivityVisibility.PUBLIC.stored)
-        _updated(activity, "visibility")
+        _owner_edit(db, events, activity, visibility="public")
         owg_strava_publish_scheduled_jobs.run_process()
 
-        _, made_private, made_public = strava.update_bodies(_STRAVA_ID)
-        assert made_private["visibility"] == "only_me"
-        assert "visibility" not in made_public
+        _, made_private = strava.update_bodies(_STRAVA_ID)
+        assert made_private == {"visibility": "only_me"}
+        assert _row(db, activity.id).push_requested_at is None
 
 
 class TestUpdates:
-    def test_a_changed_pushed_field_is_pushed_and_an_unpushed_one_is_not(self, db, strava, user):
+    def test_only_the_fields_the_owner_changed_are_pushed(self, db, strava, user, events):
         activity = _ride(db, user.id)
         _synced(db, strava, activity)
 
-        _edit(db, activity.id, private_notes="only for me")
-        _updated(activity, "private_notes")
+        _owner_edit(db, events, activity, private_notes="only for me")
         owg_strava_publish_scheduled_jobs.run_process()
         assert len(strava.update_bodies(_STRAVA_ID)) == 1
 
-        _edit(db, activity.id, name="Renamed", description=None)
-        _updated(activity, "description", "name")
+        _owner_edit(db, events, activity, name="Renamed", description=None)
         owg_strava_publish_scheduled_jobs.run_process()
 
-        pushed = strava.update_bodies(_STRAVA_ID)[-1]
-        assert (pushed["name"], pushed["description"]) == ("Renamed", "")
+        assert strava.update_bodies(_STRAVA_ID)[-1] == {"name": "Renamed", "description": ""}
 
-    def test_an_import_that_reads_back_what_was_pushed_pushes_nothing(self, db, strava, user):
+    def test_a_change_endurain_made_itself_is_not_pushed_to_a_synced_activity(self, db, strava, user):
         activity = _ride(db, user.id)
         _synced(db, strava, activity)
 
-        # Endurain's Strava import of the same activity writes the values it was pushed and says so.
-        _edit(db, activity.id, name="Lunch loop", description="Windy")
-        _updated(activity, "description", "name")
-        assert _row(db, activity.id).push_requested_at is not None
+        _system_edit(db, activity.id, name="Derived from a file", description="Auto")
+        for source in ("ingest:strava_sync", "ingest:garmin_sync", "api:bulk_set_activities_gear", "job:merge"):
+            _system_updated(activity, "description", "gear_id", "name", source=source)
         owg_strava_publish_scheduled_jobs.run_process()
 
         assert len(strava.made("PUT", f"/activities/{_STRAVA_ID}")) == 1
         assert _row(db, activity.id).push_requested_at is None
 
-    def test_the_reconciliation_pushes_a_change_whose_event_was_lost(self, db, strava, user):
-        activity = _ride(db, user.id)
-        _synced(db, strava, activity)
-
-        _edit(db, activity.id, name="Changed without an event")
-        owg_strava_publish_scheduled_jobs.run_reconcile()
-        owg_strava_publish_scheduled_jobs.run_process()
-
-        assert strava.update_bodies(_STRAVA_ID)[-1]["name"] == "Changed without an event"
-
-    def test_an_activity_that_came_from_strava_is_pushed_to_on_its_first_change(self, db, strava, user):
+    def test_an_activity_that_came_from_strava_gets_only_the_owner_s_changed_name(self, db, strava, user, events):
         activity = _ride(db, user.id, strava_activity_id=_STRAVA_ID)
         strava.on("PUT", f"/activities/{_STRAVA_ID}", strava_factories.ok({"id": _STRAVA_ID}))
 
-        _edit(db, activity.id, name="Named in Endurain")
-        _updated(activity, "name")
+        _owner_edit(db, events, activity, name="Named in Endurain")
         owg_strava_publish_scheduled_jobs.run_process()
 
-        assert strava.update_bodies(_STRAVA_ID)[0]["name"] == "Named in Endurain"
+        assert strava.update_bodies(_STRAVA_ID) == [{"name": "Named in Endurain"}]
         assert _row(db, activity.id).status == _Status.SYNCED
+
+    def test_a_garmin_recording_merged_into_a_strava_activity_pushes_nothing(self, db, strava, user, events):
+        start = datetime(2026, 12, 5, 19, 15, 25, tzinfo=UTC)
+        make_activity_at(
+            db,
+            user.id,
+            start,
+            duration=timedelta(minutes=58),
+            source=activity_contracts.NewSource(
+                "strava", "9", None, None, 0, activity_constants.SOURCE_CHANNEL_STRAVA_SYNC
+            ),
+            description="Written on Strava",
+            gear_id=_strava_gear(db, user.id).id,
+            private_notes="Felt slow",
+        )
+        make_activity_at(
+            db,
+            user.id,
+            start,
+            duration=timedelta(minutes=58),
+            source=activity_contracts.NewSource(
+                "garmin",
+                "25303695872",
+                None,
+                start.replace(second=26),
+                activity_constants.SOURCE_PRECEDENCE_DEVICE_FILE,
+                activity_constants.SOURCE_CHANNEL_GARMIN_SYNC,
+            ),
+        )
+
+        counts = activity_ingestion_migration.merge_same_efforts(
+            user.id, platform_runtime.get_active_platform().storage
+        )
+        assert counts.merged == 1, counts
+        assert events, "the merge published the changes it made"
+        _deliver(events)
+        owg_strava_publish_scheduled_jobs.run_process()
+
+        assert strava.calls == []
+        assert db.scalars(select(owg_strava_publish_models.StravaSync)).all() == []
+
+    def test_a_provider_gear_sync_of_an_activity_from_strava_pushes_nothing(self, db, strava, user, events):
+        activity = _ride(db, user.id, strava_activity_id=_STRAVA_ID)
+        gear = _strava_gear(db, user.id)
+
+        activity_integration.bulk_set_activities_gear(user.id, {activity.id: gear.id}, db)
+        db.commit()
+        assert events
+        _deliver(events)
+        owg_strava_publish_scheduled_jobs.run_process()
+
+        assert strava.calls == []
+        assert _row(db, activity.id) is None
 
     def test_an_activity_without_gear_clears_strava_s(self, db, strava, user):
         activity = _ride(db, user.id)
@@ -417,13 +488,11 @@ class TestLatch:
             )
         )
         db.flush()
-        strava.on("PUT", f"/activities/{_STRAVA_ID}", strava_factories.ok({"id": _STRAVA_ID}))
-
         owg_strava_publish_scheduled_jobs.run_process()
         owg_strava_publish_scheduled_jobs.run_process()
 
-        assert strava.made("POST", "/uploads") == []
-        assert (_row(db, activity.id).status, len(strava.update_bodies(_STRAVA_ID))) == (_Status.SYNCED, 1)
+        assert strava.calls == []
+        assert _row(db, activity.id).status == _Status.SYNCED
 
     def test_a_leg_of_a_multisport_activity_is_refused(self, db, user):
         parent = _ride(db, user.id)
@@ -496,13 +565,12 @@ class TestFailures:
 
         assert _row(db, activity.id).last_error == owg_strava_publish_constants.NOT_LINKED_ERROR
 
-    def test_a_failed_push_keeps_the_change_and_retries_later(self, db, strava, user):
+    def test_a_failed_push_keeps_the_change_and_retries_later(self, db, strava, user, events):
         activity = _ride(db, user.id)
         _synced(db, strava, activity)
         strava.on("PUT", f"/activities/{_STRAVA_ID}", strava_factories.refused(500))
 
-        _edit(db, activity.id, name="Renamed")
-        _updated(activity, "name")
+        _owner_edit(db, events, activity, name="Renamed")
         owg_strava_publish_scheduled_jobs.run_process()
 
         read = owg_strava_publish_service.get_sync(activity.id, user.id, db)

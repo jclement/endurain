@@ -3,20 +3,18 @@
 A request only stores a pending sync, so no Strava call is made on a request thread. The scheduled pass uploads
 the activity's retained original file (or, without one, a TCX file written from the stored activity), polls
 Strava until it has processed the upload, then pushes the fields an upload cannot set (sport type, gear,
-privacy). From then on a change to a pushed field asks for another push. The pass reads in one short session, calls
-Strava with none open, and records the outcome in another, and it is the only writer of an upload's progress, under
-the scheduler's lock.
+privacy). The pass reads in one short session, calls Strava with none open, and records the outcome in another, and
+it is the only writer of an upload's progress, under the scheduler's lock.
 
-A push sends the fields as Endurain holds them, and is skipped when their hash matches the last push: an import from
-Strava that only reads back what was pushed changes nothing and pushes nothing. Strava is never made more public
-than it is: a private activity is pushed as ``only_me``, and a public one sends no visibility at all.
+Only the owner's own edits are pushed, and only the fields they changed: a value Endurain derived itself (an import,
+a recompute, a merge, a provider gear sync) never overwrites what Strava holds. An upload that created the Strava
+activity pushes every field once; one Strava already held as a duplicate keeps its values. Strava is never made more
+public than it is: a private activity is pushed as ``only_me``, and a public one sends no visibility at all.
 """
 
-import hashlib
 import io
-import json
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -155,71 +153,83 @@ def request_sync(
     return _to_read(activity, record)
 
 
-def request_push(activity_id: uuid.UUID, changed_fields: list[str], now: datetime, db: Session) -> bool:
-    """Ask for a push when a synced activity changed a pushed field.
+def request_push(activity_id: uuid.UUID, changed_fields: list[str], source: str, now: datetime, db: Session) -> bool:
+    """Record the pushed fields the owner changed, for the scheduled pass to push.
 
-    An activity that came from Strava gets its synced row on its first such change. An upload still in flight
-    pushes every field once Strava has processed it, so it is left alone.
+    Only the owner's own edits count (``constants.USER_EDIT_SOURCES``): a change Endurain made itself (an import, a
+    recompute, a merge, a provider gear sync) is never pushed. An activity that came from Strava gets its synced row on
+    the owner's first such edit, and only the fields they changed are pushed, so the values Strava holds for the others
+    stay. An upload still in flight keeps the fields for when Strava holds the activity.
 
     Args:
         activity_id: The changed activity.
         changed_fields: The columns the change wrote.
+        source: Who made the change, as the event names it.
         now: When the change was seen.
         db: Database session.
 
     Returns:
         Whether a push was asked for.
     """
-    if not owg_strava_publish_constants.PUSHED_FIELDS.intersection(changed_fields):
+    fields = owg_strava_publish_constants.PUSHED_FIELDS.intersection(changed_fields)
+    if not fields or source not in owg_strava_publish_constants.USER_EDIT_SOURCES:
+        logger.debug(
+            "Activity change is not an owner's edit of a pushed field",
+            extra=core_logger.context(activity_id=activity_id, source=source),
+        )
         return False
     record = owg_strava_publish_crud.get_sync(activity_id, db)
-    if record is not None and record.status == _Status.SYNCED:
-        owg_strava_publish_crud.request_push(activity_id, now, db)
-    elif record is None or record.status == _Status.FAILED:
+    if record is not None and record.status != _Status.FAILED:
+        owg_strava_publish_crud.add_pending_fields(activity_id, fields, now, db)
+    else:
         activity = activity_integration.get_activity(activity_id, db)
         if activity is None or activity.user_id is None or activity.strava_activity_id is None:
             logger.debug("Changed activity is not on Strava", extra=core_logger.context(activity_id=activity_id))
             return False
         if record is None:
-            owg_strava_publish_crud.adopt_synced(activity_id, activity.user_id, activity.strava_activity_id, now, db)
+            owg_strava_publish_crud.adopt_synced(
+                activity_id, activity.user_id, activity.strava_activity_id, fields, now, db
+            )
         else:
-            owg_strava_publish_crud.mark_synced(activity_id, activity.strava_activity_id, now, db)
-    else:
-        return False
+            owg_strava_publish_crud.mark_synced(activity_id, activity.strava_activity_id, fields, now, db)
     db.commit()
-    logger.debug("Strava push requested", extra=core_logger.context(activity_id=activity_id))
+    logger.debug("Strava push requested", extra=core_logger.context(activity_id=activity_id, fields=sorted(fields)))
     return True
 
 
-def _strava_fields(activity: activity_schema.ActivityRead, db: Session) -> dict[str, Any]:
-    """Return the fields of an activity as a Strava update names them.
+def _strava_fields(activity: activity_schema.ActivityRead, fields: Collection[str], db: Session) -> dict[str, Any]:
+    """Return the given activity columns as a Strava update names them.
 
-    The gear is the Endurain gear's Strava gear, cleared when the activity has no gear and left out when its gear is
-    not on Strava. ``visibility`` is sent only for a private activity, as ``only_me``.
+    ``activity_type`` is Strava's sport type with its commute and trainer flags. The gear is the Endurain gear's Strava
+    gear, cleared when the activity has no gear and left out when its gear is not on Strava. ``visibility`` is sent
+    only for a private activity, as ``only_me``, so Strava is never made more public.
+
+    Args:
+        activity: The activity.
+        fields: The activity columns to send.
+        db: Database session.
     """
-    activity_type = activity.activity_type.stored
-    fields: dict[str, Any] = {
-        "name": activity.name,
-        "description": activity.description or "",
-        "commute": activity_type in owg_strava_publish_constants.COMMUTE_TYPES,
-        "trainer": activity_type in owg_strava_publish_constants.TRAINER_TYPES,
-    }
-    if (sport_type := owg_strava_publish_constants.SPORT_TYPES.get(activity_type)) is not None:
-        fields["sport_type"] = sport_type
-    if activity.gear_id is None:
-        fields["gear_id"] = owg_strava_publish_constants.STRAVA_NO_GEAR
-    elif activity.user_id is not None:
-        gear = gears_integration.get_gear_user_by_id(activity.user_id, activity.gear_id, db)
-        if gear is not None and gear.strava_gear_id is not None:
-            fields["gear_id"] = gear.strava_gear_id
-    if activity.visibility == activity_constants.ActivityVisibility.PRIVATE:
-        fields["visibility"] = owg_strava_publish_constants.STRAVA_PRIVATE_VISIBILITY
-    return fields
-
-
-def _fields_hash(fields: dict[str, Any]) -> str:
-    """Return the hash of the fields a push sends."""
-    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+    strava_fields: dict[str, Any] = {}
+    if "name" in fields:
+        strava_fields["name"] = activity.name
+    if "description" in fields:
+        strava_fields["description"] = activity.description or ""
+    if "activity_type" in fields:
+        activity_type = activity.activity_type.stored
+        strava_fields["commute"] = activity_type in owg_strava_publish_constants.COMMUTE_TYPES
+        strava_fields["trainer"] = activity_type in owg_strava_publish_constants.TRAINER_TYPES
+        if (sport_type := owg_strava_publish_constants.SPORT_TYPES.get(activity_type)) is not None:
+            strava_fields["sport_type"] = sport_type
+    if "gear_id" in fields:
+        if activity.gear_id is None:
+            strava_fields["gear_id"] = owg_strava_publish_constants.STRAVA_NO_GEAR
+        elif activity.user_id is not None:
+            gear = gears_integration.get_gear_user_by_id(activity.user_id, activity.gear_id, db)
+            if gear is not None and gear.strava_gear_id is not None:
+                strava_fields["gear_id"] = gear.strava_gear_id
+    if "visibility" in fields and activity.visibility == activity_constants.ActivityVisibility.PRIVATE:
+        strava_fields["visibility"] = owg_strava_publish_constants.STRAVA_PRIVATE_VISIBILITY
+    return strava_fields
 
 
 def _retry_at(now: datetime, attempts: int) -> datetime:
@@ -280,7 +290,9 @@ def _record_upload_state(
     """Store what Strava answered about an upload."""
     with core_database.SessionLocal() as db:
         if upload.strava_activity_id is not None:
-            owg_strava_publish_crud.mark_synced(record.activity_id, upload.strava_activity_id, now, db)
+            # An activity this upload created takes every field; one Strava already held keeps its own values.
+            fields = () if upload.is_duplicate else owg_strava_publish_constants.PUSHED_FIELDS
+            owg_strava_publish_crud.mark_synced(record.activity_id, upload.strava_activity_id, fields, now, db)
             message = "Activity synced to Strava"
         elif upload.error is not None:
             owg_strava_publish_crud.mark_failed(record.activity_id, f"Strava refused the upload: {upload.error}", db)
@@ -311,14 +323,14 @@ def _upload(
         if activity is None:
             return
         if activity.strava_activity_id is not None:
-            owg_strava_publish_crud.mark_synced(record.activity_id, activity.strava_activity_id, now, db)
+            owg_strava_publish_crud.mark_synced(record.activity_id, activity.strava_activity_id, (), now, db)
             db.commit()
             logger.info(
                 "Pending Strava sync linked to the Strava activity it came from",
                 extra=core_logger.context(activity_id=record.activity_id, user_id=record.user_id),
             )
             return
-        fields = _strava_fields(activity, db)
+        fields = _strava_fields(activity, owg_strava_publish_constants.PUSHED_FIELDS, db)
     data_type, data = _upload_file(activity, storage)
     visibility = (
         _Visibility.ONLY_ME
@@ -349,23 +361,25 @@ def _poll(record: owg_strava_publish_schema.StravaSyncRecord, state: StateProvid
 
 
 def _push(record: owg_strava_publish_schema.StravaSyncRecord, state: StateProvider) -> None:
-    """Push a synced activity's fields, unless Strava already holds them."""
+    """Push the fields the owner changed of a synced activity; nothing when none of them maps to a Strava value."""
     strava_activity_id = record.strava_activity_id
     with core_database.SessionLocal() as db:
         activity = activity_integration.get_activity(record.activity_id, db)
         if activity is None or strava_activity_id is None:
             return
-        fields = _strava_fields(activity, db)
-    pushed_hash = _fields_hash(fields)
-    if pushed_hash != record.last_pushed_hash:
+        fields = _strava_fields(activity, record.pending_fields, db)
+    if fields:
         _call(
             record,
             lambda client: owg_strava_publish_strava_api.update_activity(client, strava_activity_id, fields),
             state,
         )
-        logger.info("Activity pushed to Strava", extra=core_logger.context(activity_id=record.activity_id))
+        logger.info(
+            "Activity pushed to Strava",
+            extra=core_logger.context(activity_id=record.activity_id, fields=sorted(record.pending_fields)),
+        )
     with core_database.SessionLocal() as db:
-        owg_strava_publish_crud.mark_pushed(record.activity_id, pushed_hash, record.push_requested_at, db)
+        owg_strava_publish_crud.mark_pushed(record.activity_id, record.push_requested_at, db)
         db.commit()
 
 
@@ -415,28 +429,3 @@ def process_due(state: StateProvider, storage: StorageProvider, clock: ClockProv
                 _push(record, state)
         except (core_exceptions.DomainError, requests.RequestException) as err:
             _record_failure(record, err, now)
-
-
-def reconcile(clock: ClockProvider) -> None:
-    """Ask for a push of every synced activity whose fields differ from the last push without an event saying so.
-
-    Args:
-        clock: The platform clock.
-    """
-    after: uuid.UUID | None = None
-    requested = 0
-    while True:
-        with core_database.SessionLocal() as db:
-            page = owg_strava_publish_crud.list_synced_after(
-                after, owg_strava_publish_constants.RECONCILE_PAGE_SIZE, db
-            )
-            for record in page:
-                activity = activity_integration.get_activity(record.activity_id, db)
-                if activity is not None and _fields_hash(_strava_fields(activity, db)) != record.last_pushed_hash:
-                    owg_strava_publish_crud.request_push(record.activity_id, clock.now(), db)
-                    requested += 1
-            db.commit()
-        if len(page) < owg_strava_publish_constants.RECONCILE_PAGE_SIZE:
-            break
-        after = page[-1].activity_id
-    logger.debug("Strava sync reconciliation done", extra=core_logger.context(requested=requested))

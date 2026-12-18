@@ -51,11 +51,13 @@ class UploadState:
         upload_id: The upload.
         strava_activity_id: The Strava activity, once the upload is processed, or the one it duplicates.
         error: Why Strava refused the upload, unless it duplicates an activity.
+        is_duplicate: Whether Strava already held the activity, so the upload created none.
     """
 
     upload_id: int | None
     strava_activity_id: int | None
     error: str | None
+    is_duplicate: bool = False
 
     @property
     def is_processing(self) -> bool:
@@ -107,7 +109,9 @@ def _upload_state(answer: dict[str, Any]) -> UploadState:
     error = answer.get("error") or None
     activity_id = answer.get("activity_id")
     if error is not None and (duplicate := _DUPLICATE_PATTERN.search(str(error))) is not None:
-        activity_id, error = int(duplicate.group(1)), None
+        return UploadState(
+            upload_id=answer.get("id"), strava_activity_id=int(duplicate.group(1)), error=None, is_duplicate=True
+        )
     return UploadState(
         upload_id=answer.get("id"),
         strava_activity_id=int(activity_id) if activity_id else None,
