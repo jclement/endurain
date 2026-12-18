@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String
+from sqlalchemy import ARRAY, BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 import modules.owg_strava_publish.constants as owg_strava_publish_constants
@@ -23,8 +23,8 @@ class StravaSync(Base, TimestampMixin):
         uploaded_at: When the file was uploaded.
         attempts: Failed attempts since the last success.
         next_attempt_at: Earliest time the pass works on the sync again; null for at once.
-        push_requested_at: When a pushed field last changed and was not pushed yet; null when Strava is in step.
-        last_pushed_hash: Hash of the fields last pushed to Strava; null before the first push.
+        push_requested_at: When the owner last changed a field not pushed yet; null when nothing waits.
+        pending_fields: The activity columns the owner changed that are not pushed yet.
         last_error: Why the upload, or the latest push, failed; null when it did not.
     """
 
@@ -81,10 +81,14 @@ class StravaSync(Base, TimestampMixin):
     push_requested_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
-        comment="When a pushed field changed without being pushed yet; null when Strava is in step",
+        comment="When the owner last changed a field not pushed yet; null when nothing waits",
     )
-    last_pushed_hash: Mapped[str | None] = mapped_column(
-        String(length=64), nullable=True, comment="SHA-256 of the fields last pushed to Strava"
+    pending_fields: Mapped[list[str]] = mapped_column(
+        ARRAY(String(length=32)),
+        nullable=False,
+        default=list,
+        server_default=text("'{}'"),
+        comment="Activity columns the owner changed that are not pushed to Strava yet",
     )
     last_error: Mapped[str | None] = mapped_column(
         String(length=owg_strava_publish_constants.ERROR_MAX_LENGTH),

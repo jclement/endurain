@@ -1,7 +1,7 @@
 """Event subscribers asking for a Strava push when a synced activity changes.
 
-The handler only stamps the sync as having a change to push; the scheduled pass makes the Strava call. The hourly
-reconciliation (``scheduled_jobs.run_reconcile``) is the net for a change whose event was lost.
+The handler only records which fields the owner changed; the scheduled pass makes the Strava call. Only the owner's
+own edits are pushed, which the event's ``source`` tells (``constants.USER_EDIT_SOURCES``).
 """
 
 import jasil.event_versioning as platform_event_versioning
@@ -23,7 +23,7 @@ PUSH_REQUEST_SUBSCRIBER_ID = "owg_strava_publish.request_push"
 
 
 def request_push_for_event(event: Event) -> None:
-    """Ask for a Strava push when an updated activity changed a pushed field; raises on failure.
+    """Ask for a Strava push when the owner changed a pushed field of an activity; raises on failure.
 
     Args:
         event: The ``activity.updated`` event.
@@ -31,7 +31,11 @@ def request_push_for_event(event: Event) -> None:
     payload = platform_event_versioning.parse_payload(activity_events.ActivityUpdatedPayload, event)
     with core_database.SessionLocal() as db:
         requested = owg_strava_publish_service.request_push(
-            payload.activity_id, payload.changed_fields, platform_runtime.get_active_platform().clock.now(), db
+            payload.activity_id,
+            payload.changed_fields,
+            event.source,
+            platform_runtime.get_active_platform().clock.now(),
+            db,
         )
     logger.debug(
         "Handled a Strava push request for an updated activity",
@@ -39,7 +43,7 @@ def request_push_for_event(event: Event) -> None:
     )
 
 
-# Bus subscriber: swallows a failure so it never breaks the edit; the reconciliation catches what it missed.
+# Bus subscriber: swallows a failure so it never breaks the edit.
 on_activity_updated_request_push = best_effort(request_push_for_event)
 
 

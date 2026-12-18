@@ -68,8 +68,8 @@ class StravaSyncRecord(BaseModel):
         upload_id: The Strava upload being processed.
         uploaded_at: When the file was uploaded.
         attempts: Failed attempts since the last success.
-        push_requested_at: When a pushed field changed without being pushed yet.
-        last_pushed_hash: Hash of the fields last pushed.
+        push_requested_at: When the owner last changed a field not pushed yet.
+        pending_fields: The activity columns the owner changed that are not pushed yet.
         last_error: Why the upload or the latest push failed.
         created_at: When the sync was asked for.
     """
@@ -85,6 +85,6 @@ class StravaSyncRecord(BaseModel):
     uploaded_at: datetime | None
     attempts: int
     push_requested_at: datetime | None
-    last_pushed_hash: str | None
+    pending_fields: list[str]
     last_error: str | None
     created_at: datetime
