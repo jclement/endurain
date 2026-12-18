@@ -102,7 +102,7 @@ describe('strava service', () => {
       'https://www.strava.com/oauth/authorize?client_id=123456' +
         '&response_type=code&redirect_uri=https%3A%2F%2Fapp.example.com%2Fstrava%2Fcallback' +
         '&approval_prompt=force' +
-        '&scope=read,profile:read_all,activity:read_all&state=mystate',
+        '&scope=read,profile:read_all,activity:read_all,activity:write&state=mystate',
     )
   })
 

@@ -26,6 +26,7 @@ import ActivityPrivacyAlerts from '@/features/activities/components/ActivityPriv
 import ActivityStreamChart from '@/features/activities/components/ActivityStreamChart.vue'
 import ActivityWorkoutSets from '@/features/activities/components/ActivityWorkoutSets.vue'
 import ActivitySocialBar from '@/features/activitySocial/components/ActivitySocialBar.vue'
+import ActivityStravaSyncCard from '@/features/stravaSync/components/ActivityStravaSyncCard.vue'
 import { useStreamChartBasis } from '@/features/activities/composables/useStreamChartBasis'
 import {
   useActivityLapsQuery,
@@ -407,6 +408,12 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
       </Card>
 
       <ActivityGearCard v-if="isOwner && !isMultisport" :activity="activity" />
+
+      <ActivityStravaSyncCard
+        v-if="isOwner && activity.parentActivityId === null"
+        :activity-id="activity.id"
+        :is-private="activity.visibility === 'private'"
+      />
 
       <div v-if="chartPanels.length > 0" class="flex flex-col gap-3">
         <!-- Both bases available → switch every chart between distance and time. -->
