@@ -68,6 +68,7 @@ import modules.users.users_default_gear.router as user_default_gear_router
 import modules.users.users_goals.router as user_goals_router
 import modules.users.users_profile.overview_router as profile_overview_router
 import modules.users.users_profile.router as profile_router
+import modules.users.users_watch_profile_rules.router as watch_profile_rules_router
 import modules.websocket.router as websocket_router
 from modules.activities.activity_streams import (
     public_router as activity_streams_public_router,
@@ -449,6 +450,12 @@ router.include_router(
 router.include_router(
     user_goals_router.router,
     prefix=core_config.ROOT_PATH + "/profile/goals",
+    tags=["profile"],
+    dependencies=[Depends(auth_dependencies.authenticate)],
+)
+router.include_router(
+    watch_profile_rules_router.router,
+    prefix=core_config.ROOT_PATH + "/profile/watch-profile-rules",
     tags=["profile"],
     dependencies=[Depends(auth_dependencies.authenticate)],
 )

@@ -44,6 +44,8 @@ function toFormValues(gear: DefaultGear): DefaultGearValues {
     nordicSkiGearId: gear.nordicSkiGearId,
     snowboardGearId: gear.snowboardGearId,
     windsurfGearId: gear.windsurfGearId,
+    unicycleGearId: gear.unicycleGearId,
+    mountainUnicycleGearId: gear.mountainUnicycleGearId,
   }
 }
 

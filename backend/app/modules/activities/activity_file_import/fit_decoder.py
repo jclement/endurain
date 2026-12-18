@@ -498,6 +498,20 @@ def _as_name(value: object) -> str | None:
     return None if value is None else str(value)
 
 
+def _profile_name(value: object) -> str | None:
+    """Return the name of a watch activity profile as a FIT string field gives it, or None when absent or blank.
+
+    Args:
+        value: The decoded field value.
+
+    Returns:
+        The name without surrounding whitespace, or None.
+    """
+    if not isinstance(value, str):
+        return None
+    return value.strip() or None
+
+
 def _first_present(frame: fitdecode.FitDataMessage, *keys: str) -> Any:
     """Return the first of the fields that has a value.
 
@@ -534,6 +548,7 @@ class _SessionEntry:
     start_time: datetime
     sport: str | None
     summary: activity_file_import_recording.DeviceSummary
+    sport_profile_name: str | None = None
     laps: list[activity_file_import_recording.Lap] = field(default_factory=list)
     lengths: list[activity_file_import_recording.Length] = field(default_factory=list)
     split_summaries: list[activity_file_import_recording.SplitSummary] = field(default_factory=list)
@@ -565,6 +580,7 @@ class _FitContent:
     timer_events: list[tuple[datetime, bool]] = field(default_factory=list)
     developer_channels: dict[tuple[int, int], str] = field(default_factory=dict)
     name: str | None = None
+    sport_profile_names: list[str] = field(default_factory=list)
     file_id: FitFileId = field(default_factory=FitFileId)
     local_time_offset: int | None = None
     device_time_offset: int | None = None
@@ -775,6 +791,7 @@ def _read_message(frame: fitdecode.FitDataMessage, content: _FitContent) -> None
                 start_time=start_time,
                 sport=_as_name(resolve_sport(frame)),
                 summary=_read_summary(frame),
+                sport_profile_name=_profile_name(get_value_from_frame(frame, "sport_profile_name")),
             )
         )
     elif name == "lap":
@@ -822,6 +839,10 @@ def _read_message(frame: fitdecode.FitDataMessage, content: _FitContent) -> None
         content.name = (
             workout_name if workout_name and workout_name != activity_constants.DEFAULT_ACTIVITY_NAME else None
         )
+    elif name == "sport":
+        profile_name = _profile_name(get_value_from_frame(frame, "name"))
+        if profile_name is not None:
+            content.sport_profile_names.append(profile_name)
     elif name == "field_description":
         _read_field_description(frame, content)
     elif name == "file_id":
@@ -999,12 +1020,15 @@ def _build_sessions(
         for lap in entry.laps:
             if lap.wkt_step_index is not None:
                 step_owner.setdefault(lap.wkt_step_index, index)
+    # A session that does not name its watch profile takes the one ``sport`` message's name, when the file has just one.
+    file_profile_name = content.sport_profile_names[0] if len(content.sport_profile_names) == 1 else None
     sessions = []
     for index, entry in enumerate(ordered):
         end, end_inclusive = _window_end(entry, starts[index + 1] if index + 1 < len(starts) else None)
         sessions.append(
             activity_file_import_recording.Session(
                 sport=entry.sport,
+                sport_profile_name=entry.sport_profile_name or file_profile_name,
                 start_time=entry.start_time,
                 samples=activity_file_import_recording.samples_between(
                     samples, starts[index], end, end_inclusive=end_inclusive

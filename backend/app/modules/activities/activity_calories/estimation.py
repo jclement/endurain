@@ -83,6 +83,8 @@ MET_BY_TYPE: dict[activity_constants.ActivityType, float] = {
     _TYPE.INLINE_SKATING: 7.5,
     _TYPE.HIIT: 8.0,
     _TYPE.JUMP_ROPE: 11.0,
+    _TYPE.UNICYCLE: 5.0,
+    _TYPE.MOUNTAIN_UNICYCLE: 8.5,
 }
 
 

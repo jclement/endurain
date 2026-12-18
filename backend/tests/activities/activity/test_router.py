@@ -128,7 +128,7 @@ class TestListOwnActivities:
         [
             {"start_date": "2026-07-20", "end_date": "2026-07-10"},
             {"name_contains": ""},
-            {"type": "unicycle"},
+            {"type": "pogo_stick"},
             {"sort_by": "mood"},
             {"sort_order": "sideways"},
             {"gear_id": "not-a-uuid"},

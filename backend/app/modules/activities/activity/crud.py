@@ -1482,6 +1482,46 @@ def update_recomputed_values(
     return matched > 0
 
 
+def apply_profile_rule(
+    activity_id: uuid.UUID,
+    user_id: uuid.UUID,
+    *,
+    activity_type: int | None,
+    gear_id: uuid.UUID | None,
+    db: Session,
+) -> bool:
+    """Stage the type and gear a watch profile rule (owg fork) gives an activity, bumping ``version``.
+
+    Only what the rule sets is written. Taking the rule's gear drops the Garmin gear id, so a Garmin gear sync does
+    not put the provider's gear back.
+
+    Args:
+        activity_id: Target activity ID.
+        user_id: The activity's owner.
+        activity_type: The stored type the rule sets, or ``None`` to keep the activity's.
+        gear_id: The gear the rule sets, or ``None`` to keep the activity's.
+        db: Database session.
+
+    Returns:
+        True when the owner's activity exists and the rule set something, False otherwise.
+    """
+    values: dict[str, object] = {}
+    if activity_type is not None:
+        values["activity_type"] = activity_type
+    if gear_id is not None:
+        values.update(gear_id=gear_id, garminconnect_gear_id=None)
+    if not values:
+        return False
+    matched = core_database.rowcount(
+        db,
+        sa_update(activity_models.Activity)
+        .where(activity_models.Activity.id == activity_id, activity_models.Activity.user_id == user_id)
+        .values(**values, version=activity_models.Activity.version + 1),
+    )
+    db.flush()
+    return matched > 0
+
+
 def set_start_point(activity_id: uuid.UUID, latitude: float, longitude: float, db: Session) -> bool:
     """Stage the start point of an activity that has none, leaving ``version`` and ``updated_at`` alone.
 

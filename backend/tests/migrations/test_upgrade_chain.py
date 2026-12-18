@@ -10,7 +10,8 @@ import migrations.startup as migrations_startup
 from tests._helpers import alembic_chain
 
 _RETIREMENT_REVISION = "50ac9225ce4f"
-_HEAD_REVISION = "a7d3e91c5b20"
+#: The head: the owg fork's newest revision, on top of upstream's ``a7d3e91c5b20``.
+_HEAD_REVISION = "c4b7a61104f5"
 #: The revision before the one that builds ``ix_activities_user_id_start_time``.
 _BEFORE_START_TIME_INDEX = "9e3b7a2c5d18"
 _START_TIME_INDEX = "ix_activities_user_id_start_time"
@@ -181,6 +182,12 @@ def test_the_baseline_alone_differs_from_the_models_only_where_v0_22_changes_the
         ("add_index", "ix_activity_comments_activity_created"),
         ("add_index", "ix_activity_comments_owner_user"),
         ("add_index", "ix_activity_comments_user_id"),
+        # owg fork: the unicycle default gear and the watch profile rules.
+        ("add_index", "ix_users_default_gear_unicycle_gear_id"),
+        ("add_index", "ix_users_default_gear_mountain_unicycle_gear_id"),
+        ("add_index", "ix_owg_profile_rules_user_id"),
+        ("add_index", "ix_owg_profile_rules_gear_id"),
+        ("add_index", "uq_owg_profile_rules_user_profile_name"),
     }
     # The baseline has no multisport parent column, nor the key on it, no analysis version, no retained files, no
     # retention setting for them, no workout step name and no ingestion job claim token.
@@ -198,10 +205,15 @@ def test_the_baseline_alone_differs_from_the_models_only_where_v0_22_changes_the
         ("add_column", "activity_ingestion_jobs", "claim_token"),
         ("add_column", "server_settings", "activity_file_retention"),
         ("add_column", "server_settings", "activity_file_retention_days"),
+        # owg fork: the unicycle default gear and the watch activity profile.
+        ("add_column", "users_default_gear", "unicycle_gear_id"),
+        ("add_column", "users_default_gear", "mountain_unicycle_gear_id"),
+        ("add_column", "activities", "sport_profile_name"),
     }
     # The baseline still holds the import record that v0.22 drops.
     assert removed == {("remove_column", "activities", "import_info")}
-    assert foreign_keys == ["add_fk", "add_fk"]
+    # Two of v0.22's, and the owg fork's two unicycle default-gear columns.
+    assert foreign_keys == ["add_fk"] * 4
     assert columns == [
         (
             "modify_comment",

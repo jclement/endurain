@@ -687,6 +687,8 @@ class Session:
     Attributes:
         sport: The sport as a name ``activity_constants.define_activity_type`` resolves; ``None`` when the file names
             none.
+        sport_profile_name: The name of the watch activity profile the session was recorded with (a FIT session's
+            ``sport_profile_name``); ``None`` when the file names none.
         start_time: When the session started, UTC.
         samples: The session's samples, cut to its time range.
         pauses: Where the device stopped timing, in time order.
@@ -701,6 +703,7 @@ class Session:
     sport: str | None
     start_time: datetime
     samples: Samples
+    sport_profile_name: str | None = None
     pauses: tuple[Pause, ...] = ()
     laps: tuple[Lap, ...] = ()
     lengths: tuple[Length, ...] = ()

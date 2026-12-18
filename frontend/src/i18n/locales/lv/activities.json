@@ -6,6 +6,7 @@
   "privateNotes": "Privātās piezīmes",
   "openInStrava": "Atvērt Strava",
   "openInGarmin": "Atvērt Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Aktivitātes",
     "subtitle": "Pārlūkojiet, filtrējiet un kārtojiet visas savas aktivitātes.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Skrituļslidošana",
     "hiit": "HIIT",
     "jumpRope": "Ložu trauciens",
-    "multisport": "Multisports"
+    "multisport": "Multisports",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

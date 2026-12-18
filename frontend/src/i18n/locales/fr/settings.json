@@ -1275,12 +1275,64 @@
       "mtbRide": "VTT",
       "gravelRide": "Gravel",
       "virtualRide": "Vélo virtuel",
+      "unicycle": "Unicycle",
+      "mountainUnicycle": "Mountain unicycle",
       "ows": "Natation en eau libre",
       "windsurf": "Windsurf",
       "tennis": "Tennis",
       "alpineSki": "Ski alpin",
       "nordicSki": "Ski de fond",
       "snowboard": "Snowboard"
+    },
+    "watchProfileRules": {
+      "title": "Watch activity rules",
+      "subtitle": "Give activities imported from your watch a type and gear by the activity profile they were recorded with, such as \"Distance Unicycle\". A rule's gear beats the default gear.",
+      "buttonAdd": "Add rule",
+      "empty": {
+        "title": "No watch activity rules",
+        "description": "Imported activities keep the type the watch gives them and take your default gear."
+      },
+      "error": {
+        "title": "Couldn't load your watch activity rules",
+        "description": "Something went wrong while loading them.",
+        "retry": "Try again"
+      },
+      "list": {
+        "keepType": "Type from the watch",
+        "defaultGear": "Default gear",
+        "unknownGear": "Deleted gear",
+        "edit": "Edit rule {name}",
+        "delete": "Delete rule {name}"
+      },
+      "form": {
+        "addTitle": "Add watch activity rule",
+        "editTitle": "Edit watch activity rule",
+        "description": "Applies to activities imported from a FIT file from now on. Set a type, a gear or both.",
+        "profileName": "Watch activity profile",
+        "profileNameHint": "The profile name as the watch shows it; case doesn't matter.",
+        "activityType": "Activity type",
+        "keepType": "Keep the type from the watch",
+        "gear": "Gear",
+        "defaultGear": "Use the default gear",
+        "create": "Add rule",
+        "save": "Save",
+        "cancel": "Cancel",
+        "close": "Close",
+        "createSuccess": "Rule added",
+        "updateSuccess": "Rule saved",
+        "saveError": "Couldn't save the rule. Please try again.",
+        "nameTaken": "A rule for this profile already exists.",
+        "gearMissing": "That gear no longer exists."
+      },
+      "delete": {
+        "title": "Delete watch activity rule?",
+        "body": "Activities recorded with {name} will no longer take its type and gear. Activities already imported keep theirs.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "close": "Close",
+        "success": "Rule deleted",
+        "error": "Couldn't delete the rule. Please try again."
+      }
     },
     "dataTransfer": {
       "title": "Vos données",

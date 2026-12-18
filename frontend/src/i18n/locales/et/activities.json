@@ -6,6 +6,7 @@
   "privateNotes": "Privaatsed märkmed",
   "openInStrava": "Ava Stravas",
   "openInGarmin": "Ava Garmin Connectis",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Tegevused",
     "subtitle": "Sirvi, filtreeri ja sorteeri kõiki oma tegevusi.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Rulluisutamine",
     "hiit": "HIIT",
     "jumpRope": "Nööri hüpamine",
-    "multisport": "Mitmeala"
+    "multisport": "Mitmeala",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

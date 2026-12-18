@@ -280,6 +280,8 @@ export interface ActivitySummary {
   caloriesMethod: CaloriesMethod | null
   /** Total cycles (e.g. jump-rope jumps, strides, pedal revolutions, or strokes). */
   totalCycles: number | null
+  /** The watch activity profile the FIT file was recorded with (e.g. `Distance Unicycle`), or `null`. */
+  sportProfileName: string | null
 
   stravaActivityId: number | null
   garminActivityId: number | null
