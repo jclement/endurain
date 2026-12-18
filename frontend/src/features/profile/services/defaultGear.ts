@@ -30,6 +30,8 @@ export function mapDefaultGear(dto: DefaultGearDto): DefaultGear {
     nordicSkiGearId: dto.nordic_ski_gear_id ?? null,
     snowboardGearId: dto.snowboard_gear_id ?? null,
     windsurfGearId: dto.windsurf_gear_id ?? null,
+    unicycleGearId: dto.unicycle_gear_id ?? null,
+    mountainUnicycleGearId: dto.mountain_unicycle_gear_id ?? null,
   }
 }
 
@@ -58,6 +60,8 @@ export function toDefaultGearWire(gear: DefaultGear): DefaultGearUpdateDto {
     nordic_ski_gear_id: gear.nordicSkiGearId,
     snowboard_gear_id: gear.snowboardGearId,
     windsurf_gear_id: gear.windsurfGearId,
+    unicycle_gear_id: gear.unicycleGearId,
+    mountain_unicycle_gear_id: gear.mountainUnicycleGearId,
   }
 }
 

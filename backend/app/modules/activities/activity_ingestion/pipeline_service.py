@@ -565,6 +565,10 @@ def _recompute_or_attach(
     if activity_ingestion_recompute_service.stage_recompute(
         activity.id, parsed, parsed_file, source, result.replaced_file_id, new_file_id, db
     ):
+        # owg fork: the owner's watch profile rule beats the type and gear of the copy stored first.
+        activity_ingestion_enrichment_service.apply_profile_rule_to_stored(
+            activity.id, parsed.activity, activity.user_id, db
+        )
         recomputed = activity_integration.get_activity(activity.id, db)
         return dataclasses.replace(result, activities=[recomputed if recomputed is not None else activity])
     attached = activity_integration.attach_source(activity.id, activity.user_id, source, db)

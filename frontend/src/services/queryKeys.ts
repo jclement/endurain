@@ -503,6 +503,17 @@ export const queryKeys = {
   },
 
   /**
+   * The authenticated user's watch profile rules (owg fork). `all()` is the broad prefix the
+   * create/update/delete mutations invalidate on settle.
+   */
+  watchProfileRules: {
+    /** Broad prefix; invalidating this cascades to every rules query. */
+    all: () => ['watch-profile-rules'] as const,
+    /** Every rule of the user. */
+    list: () => ['watch-profile-rules', 'list'] as const,
+  },
+
+  /**
    * Core application metadata fetched from the backend and external sources.
    */
   core: {

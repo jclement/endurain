@@ -477,6 +477,29 @@ def apply_recomputed_analysis(
     return activity_crud.update_recomputed_values(activity_id, parsed, analysis_version, take_text=take_text, db=db)
 
 
+def apply_profile_rule(
+    activity_id: uuid.UUID,
+    user_id: uuid.UUID,
+    *,
+    activity_type: int | None,
+    gear_id: uuid.UUID | None,
+    db: Session,
+) -> bool:
+    """Stage the type and gear a watch profile rule (owg fork) gives an activity; the caller commits.
+
+    Args:
+        activity_id: The activity.
+        user_id: Its owner.
+        activity_type: The stored type the rule sets, or ``None`` to keep the activity's.
+        gear_id: The gear the rule sets, or ``None`` to keep the activity's.
+        db: Database session.
+
+    Returns:
+        ``True`` when the owner's activity exists and the rule set something.
+    """
+    return activity_crud.apply_profile_rule(activity_id, user_id, activity_type=activity_type, gear_id=gear_id, db=db)
+
+
 def replace_file_id(
     activity_id: uuid.UUID, expected_file_id: uuid.UUID | None, file_id: uuid.UUID | None, db: Session
 ) -> bool:

@@ -6,7 +6,9 @@ settings or gear. This adapter seam re-attaches the domain context the file
 cannot carry:
 
 * the owner's **privacy defaults** (visibility + ``hide_*`` flags),
-* the **gear id** — whatever the source already resolved, else the user's
+* the **watch profile rule** (owg fork) — the activity type and gear the owner's rule for the watch activity
+  profile the file names gives it,
+* the **gear id** — the rule's, else whatever the source already resolved, else the user's
   default gear for the activity type,
 * the **provider ids** on a provider sync.
 
@@ -22,9 +24,12 @@ from sqlalchemy.orm import Session
 import core.logger as core_logger
 import modules.activities.activity.constants as activity_constants
 import modules.activities.activity.contracts as activity_contracts
+import modules.activities.activity.integration_service as activity_integration
 import modules.users.users_default_gear.integration_service as users_default_gear_integration
 import modules.users.users_privacy_settings.integration_service as users_privacy_settings_integration
 import modules.users.users_privacy_settings.schema as users_privacy_settings_schema
+import modules.users.users_watch_profile_rules.integration_service as users_watch_profile_rules_integration
+import modules.users.users_watch_profile_rules.schema as users_watch_profile_rules_schema
 
 logger = core_logger.get_logger(__name__)
 
@@ -93,6 +98,57 @@ def resolve_gear_id(
     return gear_id
 
 
+def find_profile_rule(
+    activity: activity_contracts.ActivityCore, user_id: uuid.UUID, db: Session
+) -> users_watch_profile_rules_schema.WatchProfileRuleRead | None:
+    """Return the owner's watch profile rule for the profile a parsed activity was recorded with.
+
+    A multisport activity takes no rule: its legs do, each by its own profile.
+
+    Args:
+        activity: The parsed activity.
+        user_id: Owner user id.
+        db: Database session.
+
+    Returns:
+        The rule, or ``None`` when the file names no profile, the activity is multisport or the owner has no rule
+        for the profile.
+    """
+    if activity.sport_profile_name is None or activity.activity_type is activity_constants.ActivityType.MULTISPORT:
+        return None
+    return users_watch_profile_rules_integration.get_rule_for_profile_name(user_id, activity.sport_profile_name, db)
+
+
+def apply_profile_rule_to_stored(
+    activity_id: uuid.UUID, parsed: activity_contracts.ActivityCore, user_id: uuid.UUID, db: Session
+) -> None:
+    """Give a stored activity just recomputed from a better source the type and gear its watch profile rule sets.
+
+    A recompute writes only derived values, so an activity first stored from another copy (a Strava sync) keeps that
+    copy's type and gear; the owner's rule for the profile the file names wins over them. The caller commits.
+
+    Args:
+        activity_id: The recomputed activity.
+        parsed: The activity as the better source parsed it.
+        user_id: Owner user id.
+        db: Database session.
+    """
+    rule = find_profile_rule(parsed, user_id, db)
+    if rule is None:
+        return
+    activity_integration.apply_profile_rule(
+        activity_id,
+        user_id,
+        activity_type=rule.activity_type.stored if rule.activity_type is not None else None,
+        gear_id=rule.gear_id,
+        db=db,
+    )
+    logger.debug(
+        "Applied a watch profile rule to a recomputed activity",
+        extra=core_logger.context(activity_id=activity_id, user_id=user_id, rule_id=rule.id),
+    )
+
+
 def enrich_parsed_activity(
     activity: activity_contracts.ActivityCore,
     *,
@@ -104,11 +160,14 @@ def enrich_parsed_activity(
     garminconnect_gear_id: str | None = None,
     garmin_connect_activity_id: int | None = None,
 ) -> None:
-    """Populate owner privacy defaults, gear, and Garmin ids on a parsed activity in place.
+    """Populate owner privacy defaults, the watch profile rule, gear, and Garmin ids on a parsed activity in place.
 
     The parser produced a domain-free ``Activity`` (no privacy flags, gear, or
     provider ids); this fills those from the owner's context before persistence. A multisport
-    activity gets no gear, default or provider's: its legs carry the gear.
+    activity gets no gear, default or provider's: its legs carry the gear. The owner's rule for the watch
+    profile the file names sets the type before the default gear is looked up, and its gear beats the
+    provider's and the default; an activity that takes the rule's gear drops the Garmin gear id, so a later
+    Garmin gear sync does not put the provider's gear back.
 
     Args:
         activity: The parsed activity to enrich (mutated in place).
@@ -124,10 +183,16 @@ def enrich_parsed_activity(
     """
     apply_privacy_defaults(activity, user_privacy_settings)
 
+    rule = find_profile_rule(activity, user_id, db)
+    if rule is not None and rule.activity_type is not None:
+        activity.activity_type = rule.activity_type
+    rule_gear_id = rule.gear_id if rule is not None else None
+
     # A multisport activity has no gear of its own; its legs carry it.
     has_gear = activity.activity_type is not activity_constants.ActivityType.MULTISPORT
     activity.gear_id = (
-        resolve_gear_id(
+        rule_gear_id
+        or resolve_gear_id(
             activity.activity_type.stored,
             user_id,
             db,
@@ -139,7 +204,7 @@ def enrich_parsed_activity(
 
     if from_garmin:
         activity.garminconnect_activity_id = garmin_connect_activity_id
-        activity.garminconnect_gear_id = garminconnect_gear_id if has_gear else None
+        activity.garminconnect_gear_id = garminconnect_gear_id if has_gear and rule_gear_id is None else None
         logger.debug(
             "Attached Garmin provider ids to a parsed activity",
             extra=core_logger.context(
@@ -154,5 +219,6 @@ def enrich_parsed_activity(
             user_id=user_id,
             visibility=activity.visibility,
             gear_id=activity.gear_id,
+            profile_rule_id=rule.id if rule is not None else None,
         ),
     )

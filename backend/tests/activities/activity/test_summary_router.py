@@ -123,7 +123,7 @@ class TestRefusals:
         "params",
         [
             {"period": "decade"},
-            {"type": "unicycle"},
+            {"type": "pogo_stick"},
             {"date": "not-a-date"},
             {"period": "year", "year": 1899},
             {"period": "year", "year": 10000},

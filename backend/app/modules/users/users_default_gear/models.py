@@ -34,6 +34,9 @@ class UsersDefaultGear(Base):
             activities.
         snowboard_gear_id: Default gear for snowboard activities.
         windsurf_gear_id: Default gear for windsurf activities.
+        unicycle_gear_id: Default gear for unicycle activities.
+        mountain_unicycle_gear_id: Default gear for mountain unicycle
+            activities.
     """
 
     __tablename__ = "users_default_gear"
@@ -135,6 +138,18 @@ class UsersDefaultGear(Base):
         nullable=True,
         index=True,
         comment=("Gear ID that the default windsurf activity type belongs"),
+    )
+    unicycle_gear_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("gear.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment=("Gear ID that the default unicycle activity type belongs"),
+    )
+    mountain_unicycle_gear_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("gear.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment=("Gear ID that the default mountain unicycle activity type belongs"),
     )
 
     version: Mapped[int] = mapped_column(

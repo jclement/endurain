@@ -6,6 +6,7 @@
   "privateNotes": "Note private",
   "openInStrava": "Apri in Strava",
   "openInGarmin": "Apri in Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Attività",
     "subtitle": "Sfoglia, filtra e ordina tutte le tue attività.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Pattinaggio in linea",
     "hiit": "HIIT",
     "jumpRope": "Salto con la corda",
-    "multisport": "Multisport"
+    "multisport": "Multisport",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

@@ -37,6 +37,8 @@ function makeDefaultGearDto(overrides: Partial<DefaultGearDto> = {}): DefaultGea
     nordic_ski_gear_id: null,
     snowboard_gear_id: null,
     windsurf_gear_id: null,
+    unicycle_gear_id: null,
+    mountain_unicycle_gear_id: null,
     ...overrides,
   }
 }
@@ -127,10 +129,10 @@ describe('default gear service requests', () => {
 })
 
 describe('default gear field config', () => {
-  it('covers all 15 activity assignments with unique keys', () => {
+  it('covers all 17 activity assignments with unique keys', () => {
     const keys = DEFAULT_GEAR_GROUPS.flatMap((group) => group.fields.map((field) => field.key))
-    expect(keys).toHaveLength(15)
-    expect(new Set(keys).size).toBe(15)
+    expect(keys).toHaveLength(17)
+    expect(new Set(keys).size).toBe(17)
   })
 
   it('prefetches exactly the seven distinct gear types it uses', () => {

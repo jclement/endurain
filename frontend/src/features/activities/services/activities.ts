@@ -136,6 +136,7 @@ export function mapActivitySummary(dto: ActivitySummaryDto): ActivitySummary {
     calories: dto.calories ?? null,
     caloriesMethod: dto.calories_method ?? null,
     totalCycles: dto.total_cycles ?? null,
+    sportProfileName: dto.sport_profile_name ?? null,
 
     stravaActivityId: dto.strava_activity_id ?? null,
     garminActivityId: dto.garminconnect_activity_id ?? null,
