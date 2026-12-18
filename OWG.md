@@ -34,3 +34,9 @@ endurain.onewheelgeek.net (echocity `/docker/endurain`).
   Profile → Watch activity rules. Migration `alembic/versions/owg/owg_1_unicycle_and_watch_profile_rules.py`.
 - "Sync to Strava" per activity (`modules/owg_strava_publish`, table `owg_strava_sync`): uploads the activity, then keeps
   its name, description, type, gear and privacy in step on Strava. One-way and cannot be undone.
+
+## Known traps
+
+- **Don't run Strava (or Garmin) → Options → "Retrieve gear" once gear has been corrected in Endurain.** It
+  re-matches gear on every activity whose provider gear id is known and can undo edits made here. Endurain is the
+  source of truth for gear; it flows out to Strava through Sync to Strava, not back in.
