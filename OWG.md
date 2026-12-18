@@ -32,4 +32,5 @@ endurain.onewheelgeek.net (echocity `/docker/endurain`).
 - Gear and type chosen from the watch's activity profile name in the FIT file: `activities.sport_profile_name` and the
   per-user rules of `/profile/watch-profile-rules` (`modules/users/users_watch_profile_rules`), set under Settings →
   Profile → Watch activity rules. Migration `alembic/versions/owg/owg_1_unicycle_and_watch_profile_rules.py`.
-- Publish to Strava when an activity becomes public, and keep the Strava copy in step afterwards (planned).
+- "Sync to Strava" per activity (`modules/owg_strava_publish`, table `owg_strava_sync`): uploads the activity, then keeps
+  its name, description, type, gear and privacy in step on Strava. One-way and cannot be undone.

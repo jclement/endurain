@@ -11,7 +11,7 @@ from tests._helpers import alembic_chain
 
 _RETIREMENT_REVISION = "50ac9225ce4f"
 #: The head: the owg fork's newest revision, on top of upstream's ``a7d3e91c5b20``.
-_HEAD_REVISION = "c4b7a61104f5"
+_HEAD_REVISION = "e3a9c27d5f18"
 #: The revision before the one that builds ``ix_activities_user_id_start_time``.
 _BEFORE_START_TIME_INDEX = "9e3b7a2c5d18"
 _START_TIME_INDEX = "ix_activities_user_id_start_time"
@@ -188,6 +188,9 @@ def test_the_baseline_alone_differs_from_the_models_only_where_v0_22_changes_the
         ("add_index", "ix_owg_profile_rules_user_id"),
         ("add_index", "ix_owg_profile_rules_gear_id"),
         ("add_index", "uq_owg_profile_rules_user_profile_name"),
+        # owg fork: the Strava sync.
+        ("add_index", "ix_owg_strava_sync_user_id"),
+        ("add_index", "ix_owg_strava_sync_next_attempt_at"),
     }
     # The baseline has no multisport parent column, nor the key on it, no analysis version, no retained files, no
     # retention setting for them, no workout step name and no ingestion job claim token.
