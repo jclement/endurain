@@ -6,6 +6,7 @@
   "privateNotes": "Yksityiset muistiinpanot",
   "openInStrava": "Avaa Stravassa",
   "openInGarmin": "Avaa Garmin Connectissa",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Aktiviteetit",
     "subtitle": "Selaa, suodata ja lajittele kaikki aktiviteettisi.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Rullaluistelu",
     "hiit": "HIIT",
     "jumpRope": "Hyppynaru",
-    "multisport": "Monilaji"
+    "multisport": "Monilaji",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

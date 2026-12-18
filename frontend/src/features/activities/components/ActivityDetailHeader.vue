@@ -127,6 +127,9 @@ const showPrivateNotes = computed(
             <span v-if="dateTimeLabel && locationLabel"> · </span>
             <span v-if="locationLabel">{{ locationLabel }}</span>
           </p>
+          <p v-if="isOwner && activity.sportProfileName" class="text-caption mt-1">
+            {{ t('activities.watchProfile', { name: activity.sportProfileName }) }}
+          </p>
         </div>
       </div>
 

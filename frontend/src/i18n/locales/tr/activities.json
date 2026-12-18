@@ -6,6 +6,7 @@
   "privateNotes": "Özel notlar",
   "openInStrava": "Strava'da aç",
   "openInGarmin": "Garmin Connect'te aç",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Etkinlikler",
     "subtitle": "Tüm etkinliklerinize göz atın, filtreleyin ve sıralayın.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Tekerlekli paten",
     "hiit": "HIIT",
     "jumpRope": "Atlama ipi",
-    "multisport": "Çoklu spor"
+    "multisport": "Çoklu spor",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

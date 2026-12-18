@@ -6,6 +6,7 @@
   "privateNotes": "Zasebne opombe",
   "openInStrava": "Odpri v Stravi",
   "openInGarmin": "Odpri v Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Aktivnosti",
     "subtitle": "Prebrskaj, filtriraj in razvrsti vse svoje aktivnosti.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Rolkanje",
     "hiit": "HIIT",
     "jumpRope": "Skakanje s kolebnico",
-    "multisport": "Multišport"
+    "multisport": "Multišport",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

@@ -6,6 +6,7 @@
   "privateNotes": "Ιδιωτικές σημειώσεις",
   "openInStrava": "Άνοιγμα στο Strava",
   "openInGarmin": "Άνοιγμα στο Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Δραστηριότητες",
     "subtitle": "Περιηγηθείτε, φιλτράρετε και ταξινομήστε όλες τις δραστηριότητές σας.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Πατινάζ με ρόλερ",
     "hiit": "HIIT",
     "jumpRope": "Σχοινάκι",
-    "multisport": "Πολυάθλημα"
+    "multisport": "Πολυάθλημα",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }
