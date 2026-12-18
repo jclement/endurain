@@ -9,6 +9,7 @@ test run.
 """
 
 import ast
+import itertools
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,11 @@ from alembic.script import ScriptDirectory
 from tests._helpers import alembic_chain
 
 _APP_DIR = Path(__file__).resolve().parents[2] / "app"
+
+#: The upstream head the owg fork's chain starts from.
+_UPSTREAM_HEAD = "a7d3e91c5b20"
+#: The owg fork's revisions, newest first: a chain of its own on top of the upstream head, in ``versions/owg``.
+_OWG_REVISIONS = ["c4b7a61104f5"]
 
 
 @pytest.fixture(scope="module")
@@ -34,13 +40,21 @@ def test_revision_graph_has_exactly_one_head(script_directory: ScriptDirectory) 
     )
 
 
-def test_the_head_is_the_v0_22_walking_cadence_revision() -> None:
-    assert alembic_chain.script_directory().get_heads() == ["a7d3e91c5b20"]
+def test_the_head_is_the_newest_owg_revision() -> None:
+    assert alembic_chain.script_directory().get_heads() == [_OWG_REVISIONS[0]]
 
 
-def test_the_history_is_the_baseline_and_the_twenty_nine_v0_22_revisions() -> None:
+def test_the_owg_chain_starts_from_the_upstream_head() -> None:
+    script = alembic_chain.script_directory()
+    assert script.get_revision(_OWG_REVISIONS[-1]).down_revision == _UPSTREAM_HEAD
+    for newer, older in itertools.pairwise(_OWG_REVISIONS):
+        assert script.get_revision(newer).down_revision == older
+
+
+def test_the_history_is_the_baseline_the_twenty_nine_v0_22_revisions_and_the_owg_chain() -> None:
     script = alembic_chain.script_directory()
     assert [revision.revision for revision in script.walk_revisions()] == [
+        *_OWG_REVISIONS,
         "a7d3e91c5b20",
         "f2a6c9d41b37",
         "8e4a1d6c2f95",
@@ -107,14 +121,16 @@ def test_the_v0_22_chain_starts_from_the_v0_21_head() -> None:
     assert script.get_revision("a7d3e91c5b20").down_revision == "f2a6c9d41b37"
 
 
-def test_every_revision_since_the_baseline_is_in_the_v0_22_directory() -> None:
+def test_every_revision_since_the_baseline_is_in_the_v0_22_directory_or_the_owg_one() -> None:
     script = alembic_chain.script_directory()
     directories = {
-        Path(revision.path).parent.name
+        revision.revision: Path(revision.path).parent.name
         for revision in script.walk_revisions()
         if revision.revision != alembic_chain.V0_21_HEAD
     }
-    assert directories == {"v0_22_0"}
+    assert {revision for revision, directory in directories.items() if directory == "owg"} == set(_OWG_REVISIONS)
+    assert set(directories.values()) == {"v0_22_0", "owg"}
+    assert all(Path(script.get_revision(revision).path).name.startswith("owg_") for revision in _OWG_REVISIONS)
 
 
 def test_the_baseline_is_the_only_revision_without_a_parent() -> None:

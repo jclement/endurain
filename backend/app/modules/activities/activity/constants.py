@@ -89,6 +89,9 @@ class ActivityType(StoredStrEnum):
     HIIT = ("hiit", 46, "HIIT")
     JUMP_ROPE = ("jump_rope", 47, "Jump rope")
     MULTISPORT = ("multisport", 48, "Multisport")
+    # The owg fork's types are numbered from 9000, so an upstream type can never take a number already stored.
+    UNICYCLE = ("unicycle", 9000, "Unicycle")
+    MOUNTAIN_UNICYCLE = ("mountain_unicycle", 9001, "Mountain unicycle")
 
 
 class CaloriesMethod(StoredStrEnum):
@@ -197,7 +200,7 @@ VIRTUAL_ACTIVITY_TYPES = frozenset({3, 7})
 #: :class:`~modules.activities.activity.schema.ActivityStatsRead`.
 ACTIVITY_TYPES_BY_SPORT: dict[str, tuple[int, ...]] = {
     "run": (1, 2, 3, 34, 40),
-    "bike": (4, 5, 6, 7, 27, 28, 29, 35, 36),
+    "bike": (4, 5, 6, 7, 27, 28, 29, 35, 36, 9000, 9001),
     "swim": (8, 9),
     "walk": (11, 31),
     "hike": (12,),
@@ -356,6 +359,7 @@ DERIVED_FIELDS = (
     "tracker_manufacturer",
     "tracker_model",
     "total_cycles",
+    "sport_profile_name",
     "start_latitude",
     "start_longitude",
 )
@@ -508,6 +512,10 @@ ACTIVITY_NAME_TO_ID.update(
         "highintensityintervaltraining": 46,
         "jump_rope": 47,
         "jumprope": 47,
+        "unicycling": 9000,
+        "mountain_unicycle": 9001,
+        "mountainunicycle": 9001,
+        "muni": 9001,
     }
 )
 

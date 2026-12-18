@@ -53,6 +53,8 @@ The table below details the activity types supported by Endurain. `activity_type
 | HIIT | `hiit` |
 | Jump rope | `jump_rope` |
 | Multisport | `multisport` |
+| Unicycle (owg fork) | `unicycle` |
+| Mountain unicycle (owg fork) | `mountain_unicycle` |
 
 
 ## Supported gear types

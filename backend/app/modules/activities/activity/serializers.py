@@ -296,6 +296,7 @@ def to_orm(
         tracker_manufacturer=activity.tracker_manufacturer,
         tracker_model=activity.tracker_model,
         total_cycles=activity.total_cycles,
+        sport_profile_name=activity.sport_profile_name,
     )
 
     return new_activity

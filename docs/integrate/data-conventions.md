@@ -55,8 +55,8 @@ The owner of an activity can download its files. For anyone else, a viewer who m
 
 Three vocabularies name activities, and they do not all mean the same thing:
 
-- **Activity type**: one of the 48 keys of `GET /activities/types` (`run`, `trail_run`, `ride`, `alpine_ski`, `surf`, ...). Activities, the activity list filter `type` and the summaries use it.
-- **Stats sport**: a group of activity types. The keys of the stats response (`GET /users/{user_id}/activities/stats`) are the activity type key when a sport is one type (`hike`, `rowing`, `snowboard`, `windsurf`, `stand_up_paddling`, `surf`, `kayaking`, `sailing`, `snow_shoeing`, `inline_skating`) and a group otherwise: `run` (run, trail run, virtual run, track run, treadmill), `bike` (every ride), `swim` (lap and open water), `walk` (walk and indoor walk) and `snow_ski` (alpine and nordic ski). Types that belong to no sport count under `other`.
+- **Activity type**: one of the 50 keys of `GET /activities/types` (`run`, `trail_run`, `ride`, `alpine_ski`, `surf`, ...). Activities, the activity list filter `type` and the summaries use it.
+- **Stats sport**: a group of activity types. The keys of the stats response (`GET /users/{user_id}/activities/stats`) are the activity type key when a sport is one type (`hike`, `rowing`, `snowboard`, `windsurf`, `stand_up_paddling`, `surf`, `kayaking`, `sailing`, `snow_shoeing`, `inline_skating`) and a group otherwise: `run` (run, trail run, virtual run, track run, treadmill), `bike` (every ride, and unicycle and mountain unicycle rides), `swim` (lap and open water), `walk` (walk and indoor walk) and `snow_ski` (alpine and nordic ski). Types that belong to no sport count under `other`.
 - **Goal activity type**: `run`, `bike`, `swim`, `walk`, `strength` or `cardio`, the sports a goal can target. A goal's `run`, `bike` and `swim` count the same types as the stats sport of that name. `walk` is wider: a walking goal also counts hiking and snowshoeing. `strength` and `cardio` have no stats sport; they count strength training and workouts, and cardio training, crossfit, HIIT and jump rope.
 
 So `run`, `bike`, `swim` and `walk` mean a group of types in the stats and in the goals, while the activity type `run` is only plain running.
@@ -90,6 +90,12 @@ An activity's `calories` are kilocalories, and `calories_method` says where they
 - **A measurement states its unit** in the field description of the OpenAPI document: meters for distance and elevation, seconds for time, meters per second for speed, seconds per meter for pace, watts for power, beats per minute for heart rate. Where the name can carry the unit it does (`weight_kg`, `amount_ml`, `total_sleep_seconds`, `body_fat_percent`).
 - **A gear's distances are meters.** `initial_distance` (the distance the gear had before it was tracked) uses the same unit as `total_distance`, which includes it. A component's `expected_usage` is the wear threshold in meters of activity distance for a distance-tracked gear and in seconds of activity time for a time-tracked one (racquets).
 - **A price is a decimal string.** `purchase_value` of a gear or a component, and the gear's `total_components_cost`, are strings with two decimals such as `"129.90"`, in the owner's `currency` user setting; the API does not convert between currencies. A JSON number (`129.9`) or a string with another shape (`"129.9"`, `"129,90"`) is refused with `422`.
+
+## Watch activity profiles and their rules (owg fork)
+
+An activity imported from a FIT file carries `sport_profile_name`, the name of the watch activity profile it was recorded with (`Distance Unicycle`, `Bike Commute`); it is `null` for any other file and for an activity stored before the field existed. It is read-only.
+
+`/profile/watch-profile-rules` holds the user's rules for those names. A rule names a `profile_name`, compared case-insensitively and once per user (a second rule for the same name is refused with `409`), and sets an `activity_type`, a `gear_id` or both (neither is refused with `422`, as is `multisport`). When a FIT activity is imported, the rule for its profile sets its type before its default gear is looked up, and the rule's gear beats the gear a Garmin sync names and the default gear. An activity first stored from Strava and then recomputed from its FIT file takes the rule's type and gear too. A rule applies only at import: editing or deleting one changes no stored activity. `PUT` replaces the whole rule, so a type or gear the body leaves out is cleared.
 
 ## Goals
 

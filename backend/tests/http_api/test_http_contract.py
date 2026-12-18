@@ -139,6 +139,7 @@ def _server_settings_body(ctx: SimpleNamespace) -> dict:
 
 
 _GOAL = {"interval": "weekly", "activity_type": "run", "goal_type": "distance", "goal_distance": 10000}
+_WATCH_RULE = {"profile_name": "Distance Unicycle", "activity_type": "unicycle"}
 
 _VERSIONED = [
     Versioned(
@@ -206,6 +207,14 @@ _VERSIONED = [
         lambda c: _created(c.client, "/profile/goals", _GOAL),
         "PUT",
         lambda c: {**_GOAL, "goal_distance": 20000},
+        deletable=True,
+    ),
+    Versioned(
+        "watch profile rule",
+        "/profile/watch-profile-rules",
+        lambda c: _created(c.client, "/profile/watch-profile-rules", _WATCH_RULE),
+        "PUT",
+        lambda c: {**_WATCH_RULE, "activity_type": "mountain_unicycle"},
         deletable=True,
     ),
     Versioned("targets", "/health/targets", lambda c: "/health/targets", "PATCH", lambda c: {"steps": 9000}),
@@ -580,6 +589,11 @@ _CREATES = [
         _listed("/health/weight"),
     ),
     Create("goal", _simple("/profile/goals", _GOAL, {**_GOAL, "goal_distance": 20000}), _listed("/profile/goals")),
+    Create(
+        "watch profile rule",
+        _simple("/profile/watch-profile-rules", _WATCH_RULE, {**_WATCH_RULE, "profile_name": "Mountain Unicycle"}),
+        _listed("/profile/watch-profile-rules"),
+    ),
     Create("user", _user_request, _listed("/users"), admin=True),
     Create("identity provider", _provider_request, _listed("/identity-providers"), admin=True),
     Create("follow", _follow_request, _followers),
