@@ -665,6 +665,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/activities/{activity_id}/strava-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Activity Strava Sync
+         * @description Return the Strava sync of one of your activities.
+         *
+         *     ``status`` is null when no sync was asked for. An activity that came from Strava is ``synced``.
+         */
+        get: operations["get_activity_strava_sync"];
+        put?: never;
+        /**
+         * Request Activity Strava Sync
+         * @description Ask for one of your activities to be synced to Strava.
+         *
+         *     A background pass uploads it, then keeps its name, description, sport type, gear and privacy in step on Strava.
+         *     A sync cannot be undone. Asking again while a sync is pending or done, or for an activity that came from Strava,
+         *     changes nothing; a failed sync starts over. A leg of a multisport activity is refused with 400.
+         */
+        post: operations["request_activity_strava_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/activities/{activity_id}/streams": {
         parameters: {
             query?: never;
@@ -13098,6 +13128,72 @@ export interface components {
             state: string;
         };
         /**
+         * StravaSyncRead
+         * @description An activity's Strava sync, as its owner sees it.
+         *
+         *     Attributes:
+         *         activity_id: The activity.
+         *         status: Where the sync is; null when it was never asked for and the activity did not come from Strava.
+         *         requested_visibility: Who the owner asked to see the activity on Strava; null when nothing was asked for.
+         *         strava_activity_id: The Strava activity, once Strava holds it.
+         *         strava_url: Where the Strava activity is shown, once Strava holds it.
+         *         is_push_pending: Whether an edit is waiting to be pushed to Strava.
+         *         last_error: Why the upload, or the latest push of an edit, failed.
+         *         requested_at: When the sync was asked for; null when it was not.
+         */
+        StravaSyncRead: {
+            /**
+             * Activity Id
+             * Format: uuid
+             */
+            activity_id: string;
+            /**
+             * Is Push Pending
+             * @description Whether an edit is waiting to be pushed to Strava
+             * @default false
+             */
+            is_push_pending: boolean;
+            /**
+             * Last Error
+             * @description Why the upload or the latest push failed
+             */
+            last_error?: string | null;
+            /**
+             * Requested At
+             * @description When the sync was asked for, a timezone-aware UTC instant
+             */
+            requested_at?: string | null;
+            /** @description Who the owner asked to see the activity on Strava */
+            requested_visibility?: components["schemas"]["StravaVisibility"] | null;
+            /** @description Where the sync is; null when it was never asked for */
+            status?: components["schemas"]["SyncStatus"] | null;
+            /**
+             * Strava Activity Id
+             * @description The Strava activity, once Strava holds it
+             */
+            strava_activity_id?: number | null;
+            /**
+             * Strava Url
+             * @description Where Strava shows the activity, once it holds it
+             */
+            strava_url?: string | null;
+        };
+        /**
+         * StravaSyncRequest
+         * @description A request to sync an activity to Strava.
+         *
+         *     Attributes:
+         *         visibility: Who may see the activity on Strava. A private activity is uploaded as ``only_me`` whatever is
+         *             asked for.
+         */
+        StravaSyncRequest: {
+            /**
+             * @description Who may see the activity on Strava: the athlete's Strava default, followers only, or only me
+             * @default default
+             */
+            visibility: components["schemas"]["StravaVisibility"];
+        };
+        /**
          * StravaSyncStatus
          * @description Where a queued Strava link, gear sync or unlink is.
          *
@@ -13187,6 +13283,19 @@ export interface components {
             user_id: string;
         };
         /**
+         * StravaVisibility
+         * @description Who may see the uploaded activity on Strava, as the upload asks for it.
+         *
+         *     Strava's upload accepts only the two restricted values; leaving the field out applies the athlete's default.
+         *
+         *     Attributes:
+         *         DEFAULT: The athlete's Strava default.
+         *         FOLLOWERS_ONLY: The athlete's Strava followers.
+         *         ONLY_ME: The athlete alone.
+         * @enum {string}
+         */
+        StravaVisibility: "default" | "followers_only" | "only_me";
+        /**
          * SummaryPeriod
          * @description The periods an activity summary covers.
          *
@@ -13224,6 +13333,18 @@ export interface components {
              */
             next_cursor: string;
         };
+        /**
+         * SyncStatus
+         * @description Where an activity's Strava sync is.
+         *
+         *     Attributes:
+         *         PENDING: Asked for; the file is not uploaded yet.
+         *         UPLOADING: Uploaded; Strava is still processing it.
+         *         SYNCED: Strava holds the activity. Final: a synced activity is never unsynced.
+         *         FAILED: The upload failed for good; asking again starts over.
+         * @enum {string}
+         */
+        SyncStatus: "pending" | "uploading" | "synced" | "failed";
         /**
          * SyncType
          * @description A kind of record ``GET /sync`` reports; the ``type`` of every change.
@@ -18959,6 +19080,218 @@ export interface operations {
             };
             /** @description The resource does not exist, or is concealed from the caller. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The rate limit was reached. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    /** @description The number of requests the limit that was reached allows in its window. */
+                    "X-RateLimit-Limit"?: number;
+                    /** @description The requests left in the window: always 0 on a 429. */
+                    "X-RateLimit-Remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description A dependency is unavailable for a moment. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unexpected error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_activity_strava_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StravaSyncRead"];
+                };
+            };
+            /** @description The credential is missing, invalid or no longer valid. */
+            401: {
+                headers: {
+                    /** @description The authentication challenge. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The caller is signed in but not allowed, for example a scope is missing. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The resource does not exist, or is concealed from the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The rate limit was reached. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    /** @description The number of requests the limit that was reached allows in its window. */
+                    "X-RateLimit-Limit"?: number;
+                    /** @description The requests left in the window: always 0 on a 429. */
+                    "X-RateLimit-Remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description A dependency is unavailable for a moment. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unexpected error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    request_activity_strava_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StravaSyncRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StravaSyncRead"];
+                };
+            };
+            /** @description The credential is missing, invalid or no longer valid. */
+            401: {
+                headers: {
+                    /** @description The authentication challenge. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The caller is signed in but not allowed, for example a scope is missing. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The resource does not exist, or is concealed from the caller. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The request conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The body is larger than the route accepts. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

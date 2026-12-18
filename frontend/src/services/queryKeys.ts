@@ -207,6 +207,8 @@ export const queryKeys = {
     toggleLike: () => ['activities', 'toggle-like'] as const,
     /** The format of one activity's original file, which only its detail read carries. */
     originalFile: (id: string) => ['activities', 'detail', id, 'original-file'] as const,
+    /** The Strava sync of one activity (owg fork). */
+    stravaSync: (id: string) => ['activities', 'detail', id, 'strava-sync'] as const,
     /** Every activity owner's identity; prefix of {@link owner}. */
     owners: () => ['activities', 'owner'] as const,
     /** The activity's owner user (public or authenticated), keyed by user id. */
