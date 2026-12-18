@@ -115,7 +115,7 @@ def read_original_file(
     return file_format, data
 
 
-def _stored_sessions(
+def stored_sessions(
     activity: activity_schema.ActivityRead, db: Session
 ) -> list[activity_file_import_contracts.StoredSession]:
     """Read the sessions an activity is written as: its legs when it is a multisport activity, else itself.
@@ -178,7 +178,7 @@ def export_activity(
         InvalidInputError: When the format is GPX and the activity has no position to write.
     """
     activity = _owned_activity(activity_id, requester_user_id, db)
-    sessions = _stored_sessions(activity, db)
+    sessions = stored_sessions(activity, db)
     # Writing a long activity takes a while; the reads are done, so their pooled connection goes back first.
     db.commit()
     with contextlib.ExitStack() as on_failure:

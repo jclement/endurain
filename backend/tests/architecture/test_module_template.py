@@ -19,6 +19,7 @@ import modules.followers.model_registry as followers_model_registry
 import modules.gears.model_registry as gears_model_registry
 import modules.health.model_registry as health_model_registry
 import modules.notifications.model_registry as notifications_model_registry
+import modules.owg_strava_publish.model_registry as owg_strava_publish_model_registry
 import modules.server_settings.model_registry as server_settings_model_registry
 import modules.users.model_registry as users_model_registry
 from tests._helpers.module_roles import MODULES
@@ -73,9 +74,8 @@ _NO_CROSS_MODULE_SURFACE: dict[str, str] = {
         "Read-only composition above the child packages: it assembles an activity and their "
         "surfaces into one response. Nothing calls it."
     ),
-    "activity_export": (
-        "Read-only composition above the child packages: it writes an activity and their surfaces into a "
-        "downloaded file, or sends its retained one. Nothing calls it."
+    "owg_strava_publish": (
+        "Owg fork: route-driven and reactive, wired by app/module_registry.py and api.py; no other package calls it."
     ),
     "sync": (
         "Read-only and above every module that owns synced records: it merges their changes and tombstones into "
@@ -167,6 +167,7 @@ def test_model_registries_collect_every_model() -> None:
     assert set(health_model_registry.MODEL_MODULES) == expected_health
     assert set(notifications_model_registry.MODEL_MODULES) == {"modules.notifications.models"}
     assert set(server_settings_model_registry.MODEL_MODULES) == {"modules.server_settings.models"}
+    assert set(owg_strava_publish_model_registry.MODEL_MODULES) == {"modules.owg_strava_publish.models"}
     expected_users = {
         f"modules.users.{package.name}.models"
         for package in _TEMPLATE_PACKAGES
@@ -181,6 +182,7 @@ def test_model_registries_collect_every_model() -> None:
         | expected_health
         | set(notifications_model_registry.MODEL_MODULES)
         | set(server_settings_model_registry.MODEL_MODULES)
+        | set(owg_strava_publish_model_registry.MODEL_MODULES)
         | expected_users
         # The data-migration bookkeeping table is the application's own, outside any module.
         | {"migrations.models"}

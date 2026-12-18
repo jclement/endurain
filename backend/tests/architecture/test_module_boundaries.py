@@ -396,6 +396,10 @@ def _excepted(importer: str, imported: str) -> bool:
 #: surface write **stages** and its caller commits; what is listed here is
 #: deliberately a self-contained unit of work, with the reason it has to be.
 _SURFACE_UNITS_OF_WORK: dict[str, str] = {
+    "strava.integration_service.call_strava_as_user": (
+        "Refreshes a due token and stores it in short sessions of its own before the Strava call, so no session is "
+        "open across either Strava round trip."
+    ),
     "activity_file_storage.integration_service.stage_file": (
         "Commits the file's row in its own short transaction before the blob is written, so no session is open "
         "across the storage call and the blob never exists without a row naming it."

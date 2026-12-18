@@ -57,6 +57,7 @@ import modules.health.health_water.router as health_water_router
 import modules.health.health_weight.router as health_weight_router
 import modules.jobs.router as jobs_router
 import modules.notifications.router as notifications_router
+import modules.owg_strava_publish.router as owg_strava_publish_router
 import modules.server_settings.logs_router as server_settings_logs_router
 import modules.server_settings.public_router as server_settings_public_router
 import modules.server_settings.router as server_settings_router
@@ -137,6 +138,7 @@ OPENAPI_TAGS = [
     {"name": "sessions", "description": "Administration of user sessions."},
     {"name": "sign_up_tokens", "description": "Sign-up by email verification."},
     {"name": "strava", "description": "Link a Strava account and import its gear."},
+    {"name": "strava_sync", "description": "Sync an activity to Strava and keep it in step."},
     {"name": "sync", "description": "What changed in your records since a cursor, for a local copy."},
     {"name": "users", "description": "Users: list, read, edit, create, delete and their photos."},
     {"name": "websocket", "description": "Tickets to open the notification websocket."},
@@ -434,6 +436,12 @@ router.include_router(
     sign_up_tokens_router.router,
     prefix=core_config.ROOT_PATH + "/public",
     tags=["sign_up_tokens"],
+)
+router.include_router(
+    owg_strava_publish_router.router,
+    prefix=core_config.ROOT_PATH + "/activities/{activity_id}",
+    tags=["strava_sync"],
+    dependencies=[Depends(auth_dependencies.authenticate)],
 )
 router.include_router(
     strava_router.router,

@@ -352,6 +352,7 @@ Every job is on the `default` queue except two kinds. `activity_ingestion.bulk_i
 | `activity_thumbnail.settings_changed` | `server_settings.tile_settings_changed` | Bus | Nothing: repeat the settings save | Nothing |
 | `activity_thumbnail.backfill` | `activity_thumbnail.backfill_requested` | Bus | Nothing: the scheduler requests a new pass every hour | Nothing |
 | `activity_geocoding.reverse_geocode` | `activity.created` | Bus | Hourly location backfill | Net fills the gap |
+| `owg_strava_publish.request_push` | `activity.updated` | Bus | Hourly Strava sync reconciliation | Net fills the gap |
 | `activity_file_storage.cleanup` | `activity.deleted` | Bus | Daily orphan sweep | Net fills the gap |
 | `activity_media.cleanup` | `activity.deleted` | Bus | Daily orphan sweep | Net fills the gap |
 | `activity.notify_created` | `activity.created` | Bus | Nothing, by design | Nothing |

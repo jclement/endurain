@@ -115,6 +115,9 @@ import modules.health.scheduled_jobs as health_scheduled_jobs
 import modules.notifications.integration_service as notifications_integration
 import modules.notifications.scheduled_jobs as notifications_scheduled_jobs
 import modules.notifications.subscriber_registry as notifications_subscriber_registry
+import modules.owg_strava_publish.audit_actions as owg_strava_publish_audit_actions
+import modules.owg_strava_publish.scheduled_jobs as owg_strava_publish_scheduled_jobs
+import modules.owg_strava_publish.subscriber_registry as owg_strava_publish_subscriber_registry
 import modules.server_settings.audit_actions as server_settings_audit_actions
 import modules.server_settings.constants as server_settings_constants
 import modules.server_settings.integration_service as server_settings_integration
@@ -544,6 +547,14 @@ MODULES: tuple[RuntimeModule, ...] = (
         recurring_jobs=strava_scheduled_jobs.recurring_jobs,
         audit_actions=strava_audit_actions.ACTIONS,
         shutdown=strava_integration.shutdown_pools,
+    ),
+    RuntimeModule(
+        name="owg_strava_publish",
+        register_bus=owg_strava_publish_subscriber_registry.register_bus_subscribers,
+        register_durable=owg_strava_publish_subscriber_registry.register_durable_handlers,
+        nets=owg_strava_publish_subscriber_registry.DURABLE_SUBSCRIBER_NETS,
+        recurring_jobs=owg_strava_publish_scheduled_jobs.recurring_jobs,
+        audit_actions=owg_strava_publish_audit_actions.ACTIONS,
     ),
     RuntimeModule(
         name="server_settings",

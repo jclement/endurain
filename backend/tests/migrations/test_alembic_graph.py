@@ -22,7 +22,7 @@ _APP_DIR = Path(__file__).resolve().parents[2] / "app"
 #: The upstream head the owg fork's chain starts from.
 _UPSTREAM_HEAD = "a7d3e91c5b20"
 #: The owg fork's revisions, newest first: a chain of its own on top of the upstream head, in ``versions/owg``.
-_OWG_REVISIONS = ["c4b7a61104f5"]
+_OWG_REVISIONS = ["e3a9c27d5f18", "c4b7a61104f5"]
 
 
 @pytest.fixture(scope="module")

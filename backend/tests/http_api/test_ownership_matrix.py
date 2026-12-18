@@ -276,6 +276,9 @@ CASES: list[Case] = [
     Case(f"GET {_ACTIVITY}/file"),
     Case(f"GET {_ACTIVITY}/export", query={"format": "tcx"}),
     Case(f"POST /garmin{_ACTIVITY}/refetch-file"),
+    # The owg fork's Strava sync is the owner's alone, even for an activity B may see.
+    Case(f"GET {_ACTIVITY}/strava-sync"),
+    Case(f"POST {_ACTIVITY}/strava-sync", body={}),
     # Media answers a refusal with the empty page, as it answers an activity that has none.
     Case(f"GET {_ACTIVITY}/media", status=_EMPTY_PAGE_STATUS),
     Case(f"POST {_ACTIVITY}/media", **_UPLOAD),

@@ -29,6 +29,7 @@ MODULES: tuple[str, ...] = (
     "health",
     "jobs",
     "notifications",
+    "owg_strava_publish",
     "server_settings",
     "strava",
     "sync",

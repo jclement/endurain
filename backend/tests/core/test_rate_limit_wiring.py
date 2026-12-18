@@ -92,6 +92,7 @@ import modules.health.health_water.router as health_water_router
 import modules.health.health_weight.router as health_weight_router
 import modules.jobs.router as jobs_router
 import modules.notifications.router as notifications_router
+import modules.owg_strava_publish.router as owg_strava_publish_router
 import modules.server_settings.logs_router as server_settings_logs_router
 import modules.server_settings.public_router as server_settings_public_router
 import modules.server_settings.router as server_settings_router
@@ -287,6 +288,9 @@ _TIERED_ENDPOINTS = [
         ingestion_router.create_bulk_import_from_folder,
         core_rate_limit.UPLOAD,
         id="activity-bulk-import-folder",
+    ),
+    pytest.param(
+        owg_strava_publish_router.request_activity_strava_sync, core_rate_limit.WRITE, id="owg-strava-sync-request"
     ),
     pytest.param(strava_router.import_gear_from_strava_export, core_rate_limit.UPLOAD, id="strava-import-gear"),
     pytest.param(strava_router.strava_link, core_rate_limit.WRITE, id="strava-link"),
