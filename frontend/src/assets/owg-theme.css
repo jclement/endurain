@@ -1,0 +1,31 @@
+/*
+ * owg fork: steel blue in place of upstream's teal.
+ * Loaded after main.css (see main.ts), so these win over the same custom properties there.
+ * Keep every brand colour here; upstream files only point at it.
+ */
+:root {
+  --color-brand-light: #e4edf5;
+  --color-brand: #3e73a1;
+  --color-brand-mid: #2c5880;
+  --color-brand-dark: #1e3f5e;
+  --color-brand-dark-foreground: #8db5d9;
+  --color-brand-dark-surface: #13293f;
+
+  --primary: #3e73a1;
+  --primary-foreground: #ffffff;
+  --secondary: #e4edf5;
+  --secondary-foreground: #2c5880;
+  --accent: #e4edf5;
+  --accent-foreground: #2c5880;
+  --ring: #3e73a1;
+}
+
+.dark {
+  --primary: #8db5d9;
+  --primary-foreground: #13293f;
+  --secondary: #13293f;
+  --secondary-foreground: #8db5d9;
+  --accent: #13293f;
+  --accent-foreground: #8db5d9;
+  --ring: #8db5d9;
+}
