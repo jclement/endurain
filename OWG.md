@@ -1,0 +1,32 @@
+# owg fork of Endurain
+
+Jeff's fork of [endurain-project/endurain](https://github.com/endurain-project/endurain), running at
+endurain.onewheelgeek.net (echocity `/docker/endurain`).
+
+## Branches
+
+- `master` mirrors upstream `master`. Never commit fork work to it.
+- `owg` is the fork: the latest upstream **release tag** plus our commits on top. echocity runs the image built from it.
+
+## Image
+
+`.github/workflows/owg-image.yml` builds on every push to `owg` and publishes
+`ghcr.io/jclement/endurain:owg` and `:owg-<upstream tag>-<sha>`. Upstream's own workflows are disabled in this fork.
+
+## Rules that keep the fork maintainable
+
+1. **Keep the delta small and separate.** Put new behaviour in its own modules or files where possible; touch
+   upstream files only at the seams. Anything generic (unicycle activity types, Strava upload) is worth offering
+   upstream as a PR, so the fork shrinks over time.
+2. **Our enum values live at 9000 and up** (activity types, anything stored as an integer), so an upstream addition
+   can never reuse a number we have already written into the database.
+3. **Our Alembic migrations are a separate head-merged chain**, prefixed `owg_`. When upstream adds migrations, a
+   merge revision joins the heads. Never edit an upstream migration.
+4. **Upgrade on purpose.** Moving to a new upstream release is a rebase of `owg` onto the new tag, run the backend
+   tests, then a PR for Jeff to merge; merging deploys.
+
+## What the fork adds
+
+- Unicycle and Mountain Unicycle activity types (planned).
+- Gear and type chosen from the watch's activity profile name in the FIT file (planned).
+- Publish to Strava when an activity becomes public, and keep the Strava copy in step afterwards (planned).
