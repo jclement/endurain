@@ -3,6 +3,7 @@
 from enum import StrEnum
 
 import modules.activities.activity.bulk_edit_constants as activity_bulk_edit_constants
+import modules.activities.activity.constants as activity_constants
 
 
 class SyncStatus(StrEnum):
@@ -46,9 +47,8 @@ PUSHED_FIELDS = frozenset(("name", "description", "activity_type", "gear_id", "v
 #: other sources and are never pushed, so a value Endurain derived cannot overwrite what Strava holds.
 USER_EDIT_SOURCES = frozenset(("api:edit_activity", activity_bulk_edit_constants.BULK_EDIT_SOURCE))
 
-#: The Strava ``sport_type`` of each stored Endurain activity type. Keyed by the stored integer so the fork's own
-#: types (9000 and up) can be listed before the enum that names them is merged. A type that is missing is uploaded
-#: without a sport type, and Strava keeps what it read from the file.
+#: The Strava ``sport_type`` of each stored Endurain activity type, keyed by its stored integer. A type that is missing
+#: is pushed without a sport type, and Strava keeps what it read from the file.
 SPORT_TYPES: dict[int, str] = {
     1: "Run",
     2: "TrailRun",
@@ -97,9 +97,9 @@ SPORT_TYPES: dict[int, str] = {
     45: "InlineSkate",
     46: "HighIntensityIntervalTraining",
     47: "Workout",
-    # Unicycle and Mountain Unicycle (owg fork types). Strava has no unicycle sport.
-    9000: "Ride",
-    9001: "MountainBikeRide",
+    # The owg fork's Unicycle and Mountain unicycle: Strava has no unicycle sport.
+    activity_constants.ActivityType.UNICYCLE.stored: "Ride",
+    activity_constants.ActivityType.MOUNTAIN_UNICYCLE.stored: "MountainBikeRide",
 }
 
 #: Stored activity types Strava marks as a commute: Commuting ride.
