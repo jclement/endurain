@@ -1,0 +1,40 @@
+# Fork-only workflow: builds the owg image that echocity runs.
+# Upstream's own image workflows stay untouched (and disabled in this fork) so rebases never conflict here.
+name: owg image
+
+on:
+  push:
+    branches: [owg]
+  workflow_dispatch:
+
+concurrency:
+  group: owg-image
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push
+        run: |
+          set -eu
+          base=$(git describe --tags --abbrev=0 2>/dev/null || echo untagged)
+          short=$(git rev-parse --short HEAD)
+          docker buildx build \
+            --platform linux/amd64 \
+            --file docker/Dockerfile \
+            --tag "${IMAGE}:owg" \
+            --tag "${IMAGE}:owg-${base}-${short}" \
+            --push \
+            .
