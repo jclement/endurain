@@ -449,6 +449,8 @@ class TestUpdates:
     def test_the_unicycle_types_map_to_strava_rides(self):
         assert owg_strava_publish_constants.SPORT_TYPES[9000] == "Ride"
         assert owg_strava_publish_constants.SPORT_TYPES[9001] == "MountainBikeRide"
+        assert activity_constants.ActivityType.from_stored(9000) == activity_constants.ActivityType.UNICYCLE
+        assert activity_constants.ActivityType.from_stored(9001) == activity_constants.ActivityType.MOUNTAIN_UNICYCLE
 
 
 class TestLatch:

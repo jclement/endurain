@@ -85,5 +85,7 @@ def test_the_upgrade_runs_again_after_the_downgrade(upgrade_db):
     alembic_chain.downgrade(upgrade_db, _PREVIOUS_HEAD)
 
     alembic_chain.upgrade(upgrade_db, _REVISION)
+    # The later owg revisions bring the rest of the models' tables.
+    alembic_chain.upgrade(upgrade_db, "head")
 
     assert alembic_chain.schema_differences(upgrade_db) == []
