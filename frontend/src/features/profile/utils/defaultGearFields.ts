@@ -78,6 +78,16 @@ export const DEFAULT_GEAR_GROUPS: readonly DefaultGearGroup[] = [
         labelKey: 'settings.profile.defaultGear.virtualRide',
         gearType: GEAR_TYPE.BICYCLE,
       },
+      {
+        key: 'unicycleGearId',
+        labelKey: 'settings.profile.defaultGear.unicycle',
+        gearType: GEAR_TYPE.BICYCLE,
+      },
+      {
+        key: 'mountainUnicycleGearId',
+        labelKey: 'settings.profile.defaultGear.mountainUnicycle',
+        gearType: GEAR_TYPE.BICYCLE,
+      },
     ],
   },
   {

@@ -6,6 +6,7 @@
   "privateNotes": "Приватні нотатки",
   "openInStrava": "Відкрити у Strava",
   "openInGarmin": "Відкрити у Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Активності",
     "subtitle": "Переглядайте, фільтруйте та сортуйте всі свої активності.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Катання на роликах",
     "hiit": "HIIT",
     "jumpRope": "Стрибки зі скакалкою",
-    "multisport": "Мультиспорт"
+    "multisport": "Мультиспорт",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

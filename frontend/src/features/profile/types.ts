@@ -194,6 +194,8 @@ export interface DefaultGear {
   nordicSkiGearId: string | null
   snowboardGearId: string | null
   windsurfGearId: string | null
+  unicycleGearId: string | null
+  mountainUnicycleGearId: string | null
 }
 
 /**

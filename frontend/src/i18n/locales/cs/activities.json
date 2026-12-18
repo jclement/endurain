@@ -6,6 +6,7 @@
   "privateNotes": "Soukromé poznámky",
   "openInStrava": "Otevřít ve službě Strava",
   "openInGarmin": "Otevřít v Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Aktivity",
     "subtitle": "Procházejte, filtrujte a řaďte všechny své aktivity.",
@@ -422,6 +423,8 @@
     "inlineSkating": "In-line bruslení",
     "hiit": "HIIT",
     "jumpRope": "Skákání přes hák",
-    "multisport": "Multisport"
+    "multisport": "Multisport",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

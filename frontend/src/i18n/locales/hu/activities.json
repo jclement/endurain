@@ -6,6 +6,7 @@
   "privateNotes": "Privát jegyzetek",
   "openInStrava": "Megnyitás a Strava oldalon",
   "openInGarmin": "Megnyitás a Garmin Connectben",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Tevékenységek",
     "subtitle": "Böngészd, szűrd és rendezd az összes tevékenységedet.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Görkorcsolyázás",
     "hiit": "HIIT",
     "jumpRope": "Ugrókötél",
-    "multisport": "Multisport"
+    "multisport": "Multisport",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

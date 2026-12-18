@@ -6,6 +6,7 @@
   "privateNotes": "Privata anteckningar",
   "openInStrava": "Öppna i Strava",
   "openInGarmin": "Öppna i Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Aktiviteter",
     "subtitle": "Bläddra, filtrera och sortera alla dina aktiviteter.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Rullskridskoåkning",
     "hiit": "HIIT",
     "jumpRope": "Hopprep",
-    "multisport": "Multisport"
+    "multisport": "Multisport",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

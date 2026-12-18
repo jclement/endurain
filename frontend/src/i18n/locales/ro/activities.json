@@ -6,6 +6,7 @@
   "privateNotes": "Note private",
   "openInStrava": "Deschide în Strava",
   "openInGarmin": "Deschide în Garmin Connect",
+  "watchProfile": "Watch profile: {name}",
   "list": {
     "title": "Activități",
     "subtitle": "Răsfoiește, filtrează și sortează toate activitățile tale.",
@@ -422,6 +423,8 @@
     "inlineSkating": "Role",
     "hiit": "HIIT",
     "jumpRope": "Săritura cu frânghie",
-    "multisport": "Multisport"
+    "multisport": "Multisport",
+    "unicycle": "Unicycle",
+    "mountainUnicycle": "Mountain unicycle"
   }
 }

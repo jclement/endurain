@@ -72,6 +72,8 @@ export const ACTIVITY_TYPE_LABEL_KEYS: Record<ActivityType, string> = {
   hiit: 'activities.types.hiit',
   jump_rope: 'activities.types.jumpRope',
   multisport: 'activities.types.multisport',
+  unicycle: 'activities.types.unicycle',
+  mountain_unicycle: 'activities.types.mountainUnicycle',
 }
 
 /**
@@ -101,6 +103,8 @@ const CYCLING_TYPES = new Set<ActivityType>([
   'mixed_surface_ride',
   'ebike_ride',
   'ebike_mountain_ride',
+  'unicycle',
+  'mountain_unicycle',
 ])
 const SWIMMING_TYPES = new Set<ActivityType>(['lap_swimming', 'open_water_swimming'])
 // 44 (snowshoeing) is intentionally in both walking and snow groups: it is paced like walking but uses snow gear.
