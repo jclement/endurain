@@ -1,5 +1,6 @@
 import '@fontsource-variable/inter'
 import './assets/main.css'
+import './assets/owg-theme.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
