@@ -127,6 +127,13 @@
     "title": "Kalp atış hızı bölgeleri",
     "zone": "Bölge"
   },
+  "climbs": {
+    "title": "Tırmanışlar",
+    "start": "Başlangıç",
+    "length": "Uzunluk",
+    "avgGrade": "Ortalama eğim",
+    "maxGrade": "En dik 100 m"
+  },
   "laps": {
     "title": "Turlar",
     "lap": "Tur",

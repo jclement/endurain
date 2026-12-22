@@ -127,6 +127,13 @@
     "title": "Zone de puls",
     "zone": "Zonă"
   },
+  "climbs": {
+    "title": "Urcări",
+    "start": "Începe la",
+    "length": "Lungime",
+    "avgGrade": "Pantă medie",
+    "maxGrade": "Cei mai abrupți 100 m"
+  },
   "laps": {
     "title": "Ture",
     "lap": "Tură",

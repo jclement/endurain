@@ -127,6 +127,13 @@
     "title": "Pulsitsoonid",
     "zone": "Tsoon"
   },
+  "climbs": {
+    "title": "Tõusud",
+    "start": "Algab",
+    "length": "Pikkus",
+    "avgGrade": "Keskmine kalle",
+    "maxGrade": "Järsuim 100 m"
+  },
   "laps": {
     "title": "Ringid",
     "lap": "Ring",

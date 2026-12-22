@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useUnitFormat } from '@/composables/useUnitFormat'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
+import ActivityClimbs from '@/features/activities/components/ActivityClimbs.vue'
 import ActivityDetailHeader from '@/features/activities/components/ActivityDetailHeader.vue'
 import ActivityGallery from '@/features/activities/components/ActivityGallery.vue'
 import ActivityGearCard from '@/features/activities/components/ActivityGearCard.vue'
@@ -41,6 +42,7 @@ import {
   useDisplayUnits,
 } from '@/features/activities/composables/useActivityDetail'
 import { activityTypeIsMultisport } from '@/features/activities/utils/activityType'
+import { activityTypeHasClimbs, buildClimbProfile } from '@/features/activities/utils/climbs'
 import {
   buildMetricVisibility,
   canViewField,
@@ -171,6 +173,16 @@ const streamCharts = computed(() => {
     chartBasis.value,
   )
 })
+
+// Climbs follow the elevation's visibility, and their times the pace's and the speed's.
+const climbProfile = computed(() =>
+  streams.value &&
+  activity.value &&
+  metricVisibility.value?.elevation &&
+  activityTypeHasClimbs(activity.value.activityType)
+    ? buildClimbProfile(streams.value)
+    : null,
+)
 
 const showLaps = computed(
   () =>
@@ -449,6 +461,14 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
           </template>
         </div>
       </div>
+
+      <ActivityClimbs
+        v-if="climbProfile && climbProfile.climbs.length > 0"
+        :profile="climbProfile"
+        :activity-type="activity.activityType"
+        :units="units"
+        :show-time="metricVisibility.pace && metricVisibility.speed"
+      />
 
       <Card v-if="showLaps || showWorkout" class="flex flex-col gap-3">
         <!-- Both available → switch between Laps and Sets. -->

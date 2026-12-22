@@ -127,6 +127,13 @@
     "title": "Strefy tętna",
     "zone": "Strefa"
   },
+  "climbs": {
+    "title": "Podjazdy",
+    "start": "Początek na",
+    "length": "Długość",
+    "avgGrade": "Średnie nachylenie",
+    "maxGrade": "Najbardziej strome 100 m"
+  },
   "laps": {
     "title": "Okrążenia",
     "lap": "Okrążenie",

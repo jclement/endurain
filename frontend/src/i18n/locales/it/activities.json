@@ -127,6 +127,13 @@
     "title": "Zone di frequenza cardiaca",
     "zone": "Zona"
   },
+  "climbs": {
+    "title": "Salite",
+    "start": "Inizia a",
+    "length": "Lunghezza",
+    "avgGrade": "Pendenza media",
+    "maxGrade": "I 100 m più ripidi"
+  },
   "laps": {
     "title": "Giri",
     "lap": "Giro",

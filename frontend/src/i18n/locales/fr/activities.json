@@ -127,6 +127,13 @@
     "title": "Zones de fréquence cardiaque",
     "zone": "Zone"
   },
+  "climbs": {
+    "title": "Montées",
+    "start": "Débute à",
+    "length": "Longueur",
+    "avgGrade": "Pente moyenne",
+    "maxGrade": "100 m les plus raides"
+  },
   "laps": {
     "title": "Tours",
     "lap": "Tour",

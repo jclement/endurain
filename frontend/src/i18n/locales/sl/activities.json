@@ -127,6 +127,13 @@
     "title": "Cone srčnega utripa",
     "zone": "Cona"
   },
+  "climbs": {
+    "title": "Vzponi",
+    "start": "Začetek pri",
+    "length": "Dolžina",
+    "avgGrade": "Povprečni naklon",
+    "maxGrade": "Najbolj strmih 100 m"
+  },
   "laps": {
     "title": "Krogi",
     "lap": "Krog",
