@@ -127,6 +127,13 @@
     "title": "Pulso zonos",
     "zone": "Zona"
   },
+  "climbs": {
+    "title": "Įkalnės",
+    "start": "Prasideda ties",
+    "length": "Ilgis",
+    "avgGrade": "Vidutinis nuolydis",
+    "maxGrade": "Stačiausi 100 m"
+  },
   "laps": {
     "title": "Ratai",
     "lap": "Ratas",

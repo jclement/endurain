@@ -34,6 +34,9 @@ endurain.onewheelgeek.net (echocity `/docker/endurain`).
   Profile → Watch activity rules. Migration `alembic/versions/owg/owg_1_unicycle_and_watch_profile_rules.py`.
 - "Sync to Strava" per activity (`modules/owg_strava_publish`, table `owg_strava_sync`): uploads the activity, then keeps
   its name, description, type, gear and privacy in step on Strava. One-way and cannot be undone.
+- Climbs card on the activity page (`features/activities/utils/climbs.ts`, `ActivityClimbs.vue`): each climb's length,
+  gain, average grade and steepest 100 m, worked out in the browser from the distance and elevation streams. Nothing is
+  stored.
 
 ## Known traps
 

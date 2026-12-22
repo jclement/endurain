@@ -127,6 +127,13 @@
     "title": "Sirdsdarbības zonas",
     "zone": "Zona"
   },
+  "climbs": {
+    "title": "Kāpumi",
+    "start": "Sākas pie",
+    "length": "Garums",
+    "avgGrade": "Vidējais slīpums",
+    "maxGrade": "Stāvākie 100 m"
+  },
   "laps": {
     "title": "Apļi",
     "lap": "Aplis",

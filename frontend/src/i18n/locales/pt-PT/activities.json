@@ -127,6 +127,13 @@
     "title": "Zonas de frequência cardíaca",
     "zone": "Zona"
   },
+  "climbs": {
+    "title": "Subidas",
+    "start": "Começa aos",
+    "length": "Comprimento",
+    "avgGrade": "Inclinação média",
+    "maxGrade": "Os 100 m mais íngremes"
+  },
   "laps": {
     "title": "Voltas",
     "lap": "Volta",

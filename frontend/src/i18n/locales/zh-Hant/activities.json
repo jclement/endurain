@@ -127,6 +127,13 @@
     "title": "心率區間",
     "zone": "區間"
   },
+  "climbs": {
+    "title": "爬坡",
+    "start": "起點",
+    "length": "長度",
+    "avgGrade": "平均坡度",
+    "maxGrade": "最陡 100 公尺"
+  },
   "laps": {
     "title": "分圈",
     "lap": "圈",

@@ -127,6 +127,13 @@
     "title": "Zone otkucaja srca",
     "zone": "Zona"
   },
+  "climbs": {
+    "title": "Usponi",
+    "start": "Počinje na",
+    "length": "Duljina",
+    "avgGrade": "Prosječni nagib",
+    "maxGrade": "Najstrmijih 100 m"
+  },
   "laps": {
     "title": "Krugovi",
     "lap": "Krug",
