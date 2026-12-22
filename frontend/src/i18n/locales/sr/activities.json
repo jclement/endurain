@@ -127,6 +127,13 @@
     "title": "Zone pulsa",
     "zone": "Zona"
   },
+  "climbs": {
+    "title": "Успони",
+    "start": "Почиње на",
+    "length": "Дужина",
+    "avgGrade": "Просечан нагиб",
+    "maxGrade": "Најстрмијих 100 м"
+  },
   "laps": {
     "title": "Krugovi",
     "lap": "Krug",

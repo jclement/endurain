@@ -127,6 +127,13 @@
     "title": "Hjärtfrekvenszoner",
     "zone": "Zon"
   },
+  "climbs": {
+    "title": "Stigningar",
+    "start": "Börjar vid",
+    "length": "Längd",
+    "avgGrade": "Genomsnittlig lutning",
+    "maxGrade": "Brantaste 100 m"
+  },
   "laps": {
     "title": "Varv",
     "lap": "Varv",

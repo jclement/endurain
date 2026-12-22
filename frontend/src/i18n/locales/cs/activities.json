@@ -127,6 +127,13 @@
     "title": "Zóny tepové frekvence",
     "zone": "Zóna"
   },
+  "climbs": {
+    "title": "Stoupání",
+    "start": "Začátek na",
+    "length": "Délka",
+    "avgGrade": "Průměrný sklon",
+    "maxGrade": "Nejprudších 100 m"
+  },
   "laps": {
     "title": "Okruhy",
     "lap": "Okruh",

@@ -127,6 +127,13 @@
     "title": "Sykealueet",
     "zone": "Alue"
   },
+  "climbs": {
+    "title": "Nousut",
+    "start": "Alkaa kohdasta",
+    "length": "Pituus",
+    "avgGrade": "Keskijyrkkyys",
+    "maxGrade": "Jyrkin 100 m"
+  },
   "laps": {
     "title": "Kierrokset",
     "lap": "Kierros",

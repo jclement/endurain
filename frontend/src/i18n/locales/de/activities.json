@@ -127,6 +127,13 @@
     "title": "Herzfrequenzzonen",
     "zone": "Zone"
   },
+  "climbs": {
+    "title": "Anstiege",
+    "start": "Beginnt bei",
+    "length": "Länge",
+    "avgGrade": "Durchschnittliche Steigung",
+    "maxGrade": "Steilste 100 m"
+  },
   "laps": {
     "title": "Runden",
     "lap": "Runde",

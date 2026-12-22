@@ -127,6 +127,13 @@
     "title": "Hartslagzones",
     "zone": "Zone"
   },
+  "climbs": {
+    "title": "Beklimmingen",
+    "start": "Begint op",
+    "length": "Lengte",
+    "avgGrade": "Gemiddelde helling",
+    "maxGrade": "Steilste 100 m"
+  },
   "laps": {
     "title": "Rondes",
     "lap": "Ronde",
