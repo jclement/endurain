@@ -127,6 +127,13 @@
     "title": "Heart rate zones",
     "zone": "Zone"
   },
+  "climbs": {
+    "title": "Climbs",
+    "start": "Starts at",
+    "length": "Length",
+    "avgGrade": "Average grade",
+    "maxGrade": "Steepest 100 m"
+  },
   "laps": {
     "title": "Laps",
     "lap": "Lap",

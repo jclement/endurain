@@ -127,6 +127,13 @@
     "title": "Zones de freqüència cardíaca",
     "zone": "Zona"
   },
+  "climbs": {
+    "title": "Pujades",
+    "start": "Comença a",
+    "length": "Longitud",
+    "avgGrade": "Pendent mitjà",
+    "maxGrade": "Els 100 m més costeruts"
+  },
   "laps": {
     "title": "Voltes",
     "lap": "Volta",

@@ -127,6 +127,13 @@
     "title": "Pulssoner",
     "zone": "Sone"
   },
+  "climbs": {
+    "title": "Stigninger",
+    "start": "Starter ved",
+    "length": "Lengde",
+    "avgGrade": "Gjennomsnittlig stigning",
+    "maxGrade": "Bratteste 100 m"
+  },
   "laps": {
     "title": "Runder",
     "lap": "Runde",
