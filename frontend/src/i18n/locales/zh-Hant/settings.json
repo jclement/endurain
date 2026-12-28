@@ -1055,6 +1055,8 @@
     "unlink": "中斷連接",
     "retrieveActivities": "擷取活動",
     "retrieveGear": "擷取裝備",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "無法載入您的整合設定",
       "description": "發生錯誤，請再試一次。"

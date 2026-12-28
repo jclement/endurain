@@ -8,6 +8,7 @@ import type { DateRange, StravaClientInput } from '@/features/integrations/types
 import type { IdpReauth, StepUpInput } from '@/features/security/types'
 import type { IdpStepUpResume } from '@/features/security/composables/useIdpStepUp'
 
+import ActivityImportSwitch from '@/features/integrations/components/ActivityImportSwitch.vue'
 import RetrieveRangeDialog from '@/features/integrations/components/RetrieveRangeDialog.vue'
 import StravaConnectDialog from '@/features/integrations/components/StravaConnectDialog.vue'
 import { Alert } from '@/components/ui/alert'
@@ -49,11 +50,13 @@ import {
 const props = defineProps<{
   /** Whether a Strava account is currently connected. */
   linked: boolean
+  /** Whether new activities are imported automatically. */
+  importsActivities: boolean
   /** When Strava access was revoked on Strava, or `null` while access is intact. */
   revokedAt: string | null
   /** When Strava-synced activities and gear are deleted unless Strava is reconnected, or `null`. */
   dataDeletionAt: string | null
-  /** The integrations row version the profile was read at, sent as `If-Match` with the client. */
+  /** The integrations row version the profile was read at, sent as `If-Match`. */
   integrationsVersion: number
   /** The identity-provider sign-in the browser just returned from, if any. */
   resume: IdpStepUpResume | null
@@ -220,6 +223,13 @@ function confirmUnlink(stepUp: StepUpInput): void {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+
+    <ActivityImportSwitch
+      v-if="props.linked"
+      provider="strava"
+      :enabled="props.importsActivities"
+      :integrations-version="props.integrationsVersion"
+    />
 
     <Alert
       v-if="!props.linked && props.revokedAt && props.dataDeletionAt"

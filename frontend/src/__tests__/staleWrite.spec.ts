@@ -116,6 +116,7 @@ describe('a stale versioned write', () => {
     const wrapper = mount(StravaCard, {
       props: {
         linked: false,
+        importsActivities: true,
         revokedAt: null,
         dataDeletionAt: null,
         integrationsVersion: 1,

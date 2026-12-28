@@ -71,12 +71,18 @@ const profile = computed(() => profileQuery.data.value ?? null)
     <template v-else-if="profile">
       <StravaCard
         :linked="profile.stravaLinked"
+        :imports-activities="profile.stravaImportsActivities"
         :revoked-at="profile.stravaRevokedAt"
         :data-deletion-at="profile.stravaDataDeletionAt"
         :integrations-version="profile.integrationsVersion"
         :resume="resume"
       />
-      <GarminCard :linked="profile.garminLinked" :resume="resume" />
+      <GarminCard
+        :linked="profile.garminLinked"
+        :imports-activities="profile.garminImportsActivities"
+        :integrations-version="profile.integrationsVersion"
+        :resume="resume"
+      />
     </template>
   </div>
 </template>

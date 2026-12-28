@@ -44,3 +44,6 @@ export interface DateRange {
   startDate: string
   endDate: string
 }
+
+/** A provider whose automatic activity import can be turned off, as its API path names it. */
+export type ActivityImportProvider = 'garmin' | 'strava'

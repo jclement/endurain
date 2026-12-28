@@ -57,9 +57,11 @@ function makeProfile(overrides: Partial<ProfileDetails> = {}): ProfileDetails {
     mfaEnabled: false,
     integrationsVersion: 1,
     stravaLinked: false,
+    stravaImportsActivities: true,
     stravaRevokedAt: null,
     stravaDataDeletionAt: null,
     garminLinked: false,
+    garminImportsActivities: true,
     photoPath: null,
     avatarUrl: null,
     privacy: {

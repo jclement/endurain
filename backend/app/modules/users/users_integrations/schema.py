@@ -24,9 +24,11 @@ class UserIntegrationsBase(BaseModel):
         strava_refresh_token: Encrypted Strava refresh token.
         strava_token_expires_at: Strava token expiration time.
         strava_sync_gear: Enable Strava gear synchronization.
+        strava_import_activities: Import new Strava activities automatically.
         garminconnect_token: Garmin Connect token data.
         garminconnect_sync_gear: Enable Garmin Connect gear
             synchronization.
+        garminconnect_import_activities: Import new Garmin Connect activities automatically.
     """
 
     strava_client_id: StrictStr | None = Field(
@@ -51,10 +53,16 @@ class UserIntegrationsBase(BaseModel):
     )
     strava_token_expires_at: datetime | None = Field(default=None, description="Strava token expiration date")
     strava_sync_gear: StrictBool = Field(default=False, description="Whether Strava gear is to be synced")
+    strava_import_activities: StrictBool = Field(
+        default=True, description="Whether new Strava activities are imported automatically"
+    )
     garminconnect_token: dict[str, Any] | None = Field(default=None, description="Garmin Connect token")
     garminconnect_sync_gear: StrictBool = Field(
         default=False,
         description="Whether Garmin Connect gear is to be synced",
+    )
+    garminconnect_import_activities: StrictBool = Field(
+        default=True, description="Whether new Garmin Connect activities are imported automatically"
     )
 
     model_config = ConfigDict(

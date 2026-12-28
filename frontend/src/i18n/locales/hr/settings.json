@@ -1055,6 +1055,8 @@
     "unlink": "Prekini vezu",
     "retrieveActivities": "Dohvati aktivnosti",
     "retrieveGear": "Dohvati opremu",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Vaše se integracije nisu mogle učitati",
       "description": "Nešto je pošlo po zlu. Možete pokušati ponovno."

@@ -3,7 +3,7 @@
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, StrictBool
 
 import core.job_status as core_job_status
 import modules.auth.schema as auth_schema
@@ -24,6 +24,18 @@ class StravaClientCredentials(BaseModel):
     client_id: int = Field(gt=0)
     client_secret: SecretStr = Field(min_length=1, max_length=255)
     step_up: auth_schema.StepUpVerification = Field(..., description="Step-up verification authorising the change")
+
+
+class StravaActivityImport(BaseModel):
+    """Whether new Strava activities are imported automatically.
+
+    Attributes:
+        enabled: Whether the hourly sync and a refresh import them. A date range asked for is always imported.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: StrictBool = Field(..., description="Whether new activities are imported automatically")
 
 
 class StravaLinkRequest(BaseModel):

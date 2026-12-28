@@ -183,9 +183,11 @@ const profile: ProfileDetails = {
   hasLocalPassword: true,
   integrationsVersion: 1,
   stravaLinked: false,
+  stravaImportsActivities: true,
   stravaRevokedAt: null,
   stravaDataDeletionAt: null,
   garminLinked: false,
+  garminImportsActivities: true,
   privacy: {} as ProfileDetails['privacy'],
 }
 

@@ -295,6 +295,7 @@ _TIERED_ENDPOINTS = [
     pytest.param(strava_router.import_gear_from_strava_export, core_rate_limit.UPLOAD, id="strava-import-gear"),
     pytest.param(strava_router.strava_link, core_rate_limit.WRITE, id="strava-link"),
     pytest.param(strava_router.strava_set_user_client, core_rate_limit.WRITE, id="strava-set-client"),
+    pytest.param(strava_router.strava_set_activity_import, core_rate_limit.WRITE, id="strava-activity-import"),
     pytest.param(strava_router.strava_begin_state, core_rate_limit.WRITE, id="strava-begin-state"),
     pytest.param(strava_router.strava_retrieve_gear, core_rate_limit.PROVIDER_SYNC, id="strava-retrieve-gear"),
     pytest.param(strava_router.strava_unlink, core_rate_limit.WRITE, id="strava-unlink"),
@@ -316,6 +317,7 @@ _TIERED_ENDPOINTS = [
     pytest.param(
         garmin_router.garminconnect_retrieve_health_days, core_rate_limit.PROVIDER_SYNC, id="garmin-retrieve-health"
     ),
+    pytest.param(garmin_router.garminconnect_set_activity_import, core_rate_limit.WRITE, id="garmin-activity-import"),
     pytest.param(garmin_router.garminconnect_link, core_rate_limit.SENSITIVE, id="garmin-link"),
     pytest.param(garmin_router.garminconnect_mfa_code, core_rate_limit.SENSITIVE, id="garmin-mfa"),
     pytest.param(garmin_router.garminconnect_unlink, core_rate_limit.WRITE, id="garmin-unlink"),

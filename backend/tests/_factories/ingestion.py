@@ -537,7 +537,9 @@ class StubProvider:
         Returns:
             The provider.
         """
-        ingestion_integration.register_activity_provider(self.name, self.fetch_window, self.linked_user_ids)
+        ingestion_integration.register_activity_provider(
+            self.name, self.fetch_window, self.linked_user_ids, lambda _user_id: True
+        )
         return self
 
 

@@ -1055,6 +1055,8 @@
     "unlink": "Deconectează",
     "retrieveActivities": "Preia activitățile",
     "retrieveGear": "Preia echipamentul",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Nu am putut încărca integrările tale",
       "description": "Ceva nu a mers bine. Poți încerca din nou."

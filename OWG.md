@@ -37,6 +37,10 @@ endurain.onewheelgeek.net (echocity `/docker/endurain`).
 - Climbs card on the activity page (`features/activities/utils/climbs.ts`, `ActivityClimbs.vue`): each climb's length,
   gain, average grade and steepest 100 m, worked out in the browser from the distance and elevation streams. Nothing is
   stored.
+- An "Import new activities automatically" switch per provider under Settings → Integrations
+  (`users_integrations.strava_import_activities` / `garminconnect_import_activities`, `PUT /strava/activity-import` and
+  `PUT /garmin/activity-import`, migration `owg_3`). Off, the hourly sync and a refresh skip that provider's activities;
+  health data and the Retrieve actions keep working. It exists so SweatShare can be the only thing that brings workouts in.
 
 ## Known traps
 

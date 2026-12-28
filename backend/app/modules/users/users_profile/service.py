@@ -93,6 +93,7 @@ def get_profile(
             "pending_email_expires_at": pending_email.expires_at if pending_email else None,
             "integrations_version": user_integrations.version,
             "is_strava_linked": bool(user_integrations.strava_token),
+            "strava_import_activities": user_integrations.strava_import_activities,
             "strava_revoked_at": user_integrations.strava_revoked_at,
             "strava_data_deletion_at": (
                 user_integrations.strava_revoked_at
@@ -101,6 +102,7 @@ def get_profile(
                 else None
             ),
             "is_garminconnect_linked": bool(user_integrations.garminconnect_token),
+            "garminconnect_import_activities": user_integrations.garminconnect_import_activities,
             "privacy_settings_version": privacy_settings.version,
             "default_activity_visibility": privacy_settings.default_activity_visibility,
             "hide_activity_start_time": privacy_settings.hide_activity_start_time,

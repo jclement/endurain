@@ -188,6 +188,7 @@ def register_activity_provider(
     name: str,
     fetch_window: activity_ingestion_contracts.FetchWindow,
     linked_user_ids: activity_ingestion_contracts.LinkedUserIds,
+    imports_activities: activity_ingestion_contracts.ImportsActivities,
 ) -> None:
     """Register an external provider's activity-fetch implementation.
 
@@ -196,9 +197,10 @@ def register_activity_provider(
         fetch_window: Fetches and stores one user's window; synchronous and
             session-less, opening its own short sessions.
         linked_user_ids: Pages through the users who have linked the provider.
+        imports_activities: Whether a user wants the provider's new activities imported automatically.
     """
     activity_ingestion_provider_registry.register(
-        activity_ingestion_provider_registry.ActivityProvider(name, fetch_window, linked_user_ids)
+        activity_ingestion_provider_registry.ActivityProvider(name, fetch_window, linked_user_ids, imports_activities)
     )
 
 

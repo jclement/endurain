@@ -1055,6 +1055,8 @@
     "unlink": "Afbryd forbindelse",
     "retrieveActivities": "Hent aktiviteter",
     "retrieveGear": "Hent udstyr",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Kunne ikke indlæse dine integrationer",
       "description": "Noget gik galt. Du kan prøve igen."

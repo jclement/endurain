@@ -1055,6 +1055,8 @@
     "unlink": "断开连接",
     "retrieveActivities": "获取活动",
     "retrieveGear": "获取装备",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "无法加载您的集成",
       "description": "出现错误，请重试。"

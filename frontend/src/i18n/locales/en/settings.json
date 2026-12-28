@@ -1055,6 +1055,8 @@
     "unlink": "Disconnect",
     "retrieveActivities": "Retrieve activities",
     "retrieveGear": "Retrieve gear",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Couldn't load your integrations",
       "description": "Something went wrong. You can try again."

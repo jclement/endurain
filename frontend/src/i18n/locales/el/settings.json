@@ -1055,6 +1055,8 @@
     "unlink": "Αποσύνδεση",
     "retrieveActivities": "Ανάκτηση δραστηριοτήτων",
     "retrieveGear": "Ανάκτηση εξοπλισμού",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Δεν ήταν δυνατή η φόρτωση των ενσωματώσεών σας",
       "description": "Κάτι πήγε στραβά. Μπορείτε να δοκιμάσετε ξανά."

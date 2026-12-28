@@ -70,7 +70,8 @@ def sync_linked_providers(
         user_id: The user whose providers to sync.
         window_start: Start of the window; defaults to a day before ``window_end``.
         window_end: End of the window; defaults to now.
-        provider: Sync only this provider; ``None`` syncs every registered one.
+        provider: Sync only this provider; ``None`` syncs every registered one whose automatic import the user
+            left on.
 
     Returns:
         The activities the providers produced, in registration order.
@@ -109,6 +110,12 @@ def sync_linked_providers(
     retry_at: datetime | None = None
     for candidate in providers:
         try:
+            if provider is None and not candidate.imports_activities(user_id):
+                logger.debug(
+                    "Skipping a provider whose automatic import is off",
+                    extra=core_logger.context(user_id=user_id, provider=candidate.name),
+                )
+                continue
             produced = candidate.fetch_window(user_id, start, end)
         except core_exceptions.TooManyRequestsError as err:
             # The provider reported the limit when it was hit, and the job's deferral is logged once.

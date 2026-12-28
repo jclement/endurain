@@ -1005,6 +1005,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/garmin/activity-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Garminconnect Set Activity Import
+         * @description Turn the automatic import of new Garmin Connect activities on or off.
+         *
+         *     While it is off, the hourly sync and `POST /activities/refresh` skip Garmin Connect; `POST /garmin/activities` still
+         *     imports the date range it is given. Send the `integrations_version` the client read in `If-Match`.
+         */
+        put: operations["garminconnect_set_activity_import"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/garmin/gear": {
         parameters: {
             query?: never;
@@ -4153,6 +4176,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/strava/activity-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Strava Set Activity Import
+         * @description Turn the automatic import of new Strava activities on or off.
+         *
+         *     While it is off, the hourly sync and `POST /activities/refresh` skip Strava; `POST /strava/activities` still
+         *     imports the date range it is given. Send the `integrations_version` the client read in `If-Match`.
+         */
+        put: operations["strava_set_activity_import"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/strava/client": {
         parameters: {
             query?: never;
@@ -7146,6 +7192,20 @@ export interface components {
          * @enum {string}
          */
         FollowStatus: "pending" | "accepted";
+        /**
+         * GarminActivityImport
+         * @description Whether new Garmin Connect activities are imported automatically.
+         *
+         *     Attributes:
+         *         enabled: Whether the hourly sync and a refresh import them. A date range asked for is always imported.
+         */
+        GarminActivityImport: {
+            /**
+             * Enabled
+             * @description Whether new activities are imported automatically
+             */
+            enabled: boolean;
+        };
         /**
          * GarminLinkStatus
          * @description Where a Garmin Connect link attempt is.
@@ -13059,6 +13119,20 @@ export interface components {
             mfa_code?: string | null;
         };
         /**
+         * StravaActivityImport
+         * @description Whether new Strava activities are imported automatically.
+         *
+         *     Attributes:
+         *         enabled: Whether the hourly sync and a refresh import them. A date range asked for is always imported.
+         */
+        StravaActivityImport: {
+            /**
+             * Enabled
+             * @description Whether new activities are imported automatically
+             */
+            enabled: boolean;
+        };
+        /**
          * StravaClientCredentials
          * @description A user's Strava API application credentials.
          *
@@ -14497,12 +14571,15 @@ export interface components {
          *
          *     Attributes:
          *         privacy_settings_version: Version of the privacy settings, for ``If-Match``.
-         *         integrations_version: Version of the integrations, for ``If-Match`` when the Strava client is set.
+         *         integrations_version: Version of the integrations, for ``If-Match`` when the Strava client or an
+         *             automatic import is set.
          *         is_strava_linked: Strava integration status.
+         *         strava_import_activities: Whether new Strava activities are imported automatically.
          *         strava_revoked_at: When Strava refused the refresh token, ``None`` while access is intact.
          *         strava_data_deletion_at: When the user's Strava data is deleted unless they relink, ``None`` while
          *             access is intact.
          *         is_garminconnect_linked: Garmin Connect status.
+         *         garminconnect_import_activities: Whether new Garmin Connect activities are imported automatically.
          *         default_activity_visibility: Default visibility level.
          *         hide_activity_start_time: Hide start time setting.
          *         hide_activity_location: Hide location setting.
@@ -14580,6 +14657,11 @@ export interface components {
              * @default monday
              */
             first_day_of_week: components["schemas"]["WeekDay"];
+            /**
+             * Garminconnect Import Activities
+             * @description Whether new Garmin Connect activities are imported automatically
+             */
+            garminconnect_import_activities?: boolean | null;
             /**
              * @description User's gender
              * @default unspecified
@@ -14668,7 +14750,7 @@ export interface components {
             readonly id: string;
             /**
              * Integrations Version
-             * @description Version of the integrations, sent back in If-Match when the Strava client is set
+             * @description Version of the integrations, sent back in If-Match when they are edited
              */
             integrations_version?: number | null;
             /**
@@ -14733,6 +14815,11 @@ export interface components {
              * @description When Strava-synced activities and gear are deleted unless Strava is relinked
              */
             strava_data_deletion_at?: string | null;
+            /**
+             * Strava Import Activities
+             * @description Whether new Strava activities are imported automatically
+             */
+            strava_import_activities?: boolean | null;
             /**
              * Strava Revoked At
              * @description When Strava access ended because the user revoked it on Strava
@@ -20467,6 +20554,141 @@ export interface operations {
             };
             /** @description Validation Error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The rate limit was reached. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    /** @description The number of requests the limit that was reached allows in its window. */
+                    "X-RateLimit-Limit"?: number;
+                    /** @description The requests left in the window: always 0 on a 429. */
+                    "X-RateLimit-Remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description A dependency is unavailable for a moment. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unexpected error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    garminconnect_set_activity_import: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GarminActivityImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    /** @description The version of the resource, to send back as `If-Match` on the next write. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is refused, for example `If-Match: *`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The credential is missing, invalid or no longer valid. */
+            401: {
+                headers: {
+                    /** @description The authentication challenge. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The caller is signed in but not allowed, for example a scope is missing. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The request conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The `If-Match` tag is stale: the resource changed since it was read. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The body is larger than the route accepts. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The `If-Match` header is missing. */
+            428: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -37980,6 +38202,141 @@ export interface operations {
             };
             /** @description Validation Error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The rate limit was reached. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    /** @description The number of requests the limit that was reached allows in its window. */
+                    "X-RateLimit-Limit"?: number;
+                    /** @description The requests left in the window: always 0 on a 429. */
+                    "X-RateLimit-Remaining"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description A dependency is unavailable for a moment. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before the request can succeed. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unexpected error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    strava_set_activity_import: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StravaActivityImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    /** @description The version of the resource, to send back as `If-Match` on the next write. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is refused, for example `If-Match: *`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The credential is missing, invalid or no longer valid. */
+            401: {
+                headers: {
+                    /** @description The authentication challenge. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The caller is signed in but not allowed, for example a scope is missing. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The request conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The `If-Match` tag is stale: the resource changed since it was read. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The body is larger than the route accepts. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The `If-Match` header is missing. */
+            428: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1055,6 +1055,8 @@
     "unlink": "Прекъсни връзката",
     "retrieveActivities": "Извлечи активности",
     "retrieveGear": "Извлечи екипировка",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Интеграциите ви не можаха да се заредят",
       "description": "Нещо се обърка. Можете да опитате отново."

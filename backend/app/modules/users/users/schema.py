@@ -434,12 +434,15 @@ class UserMe(UserRead):
 
     Attributes:
         privacy_settings_version: Version of the privacy settings, for ``If-Match``.
-        integrations_version: Version of the integrations, for ``If-Match`` when the Strava client is set.
+        integrations_version: Version of the integrations, for ``If-Match`` when the Strava client or an
+            automatic import is set.
         is_strava_linked: Strava integration status.
+        strava_import_activities: Whether new Strava activities are imported automatically.
         strava_revoked_at: When Strava refused the refresh token, ``None`` while access is intact.
         strava_data_deletion_at: When the user's Strava data is deleted unless they relink, ``None`` while
             access is intact.
         is_garminconnect_linked: Garmin Connect status.
+        garminconnect_import_activities: Whether new Garmin Connect activities are imported automatically.
         default_activity_visibility: Default visibility level.
         hide_activity_start_time: Hide start time setting.
         hide_activity_location: Hide location setting.
@@ -465,9 +468,12 @@ class UserMe(UserRead):
     )
     integrations_version: StrictInt | None = Field(
         default=None,
-        description="Version of the integrations, sent back in If-Match when the Strava client is set",
+        description="Version of the integrations, sent back in If-Match when they are edited",
     )
     is_strava_linked: StrictBool | None = Field(default=None, description="Whether Strava is linked")
+    strava_import_activities: StrictBool | None = Field(
+        default=None, description="Whether new Strava activities are imported automatically"
+    )
     strava_revoked_at: datetime | None = Field(
         default=None, description="When Strava access ended because the user revoked it on Strava"
     )
@@ -475,6 +481,9 @@ class UserMe(UserRead):
         default=None, description="When Strava-synced activities and gear are deleted unless Strava is relinked"
     )
     is_garminconnect_linked: StrictBool | None = Field(default=None, description="Whether Garmin Connect is linked")
+    garminconnect_import_activities: StrictBool | None = Field(
+        default=None, description="Whether new Garmin Connect activities are imported automatically"
+    )
     default_activity_visibility: activity_constants.ActivityVisibility | None = Field(
         default=None, description="Default activity visibility"
     )

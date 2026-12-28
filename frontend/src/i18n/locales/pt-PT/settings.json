@@ -1055,6 +1055,8 @@
     "unlink": "Desligar",
     "retrieveActivities": "Recuperar atividades",
     "retrieveGear": "Recuperar equipamento",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Não foi possível carregar as tuas integrações",
       "description": "Ocorreu um erro. Podes tentar novamente."

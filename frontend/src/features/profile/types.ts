@@ -87,12 +87,14 @@ export interface PrivacySettings {
  * @property timezone - IANA timezone the athlete lives in, or `null` when unset.
  * @property accessType - Authorization tier (read-only here).
  * @property hasLocalPassword - Whether the account has a local password (false for SSO-only).
- * @property integrationsVersion - The integrations row version, sent back in `If-Match` when the Strava client is set.
+ * @property integrationsVersion - The integrations row version, sent back in `If-Match` when they are edited.
  * @property stravaLinked - Whether a Strava account is connected.
+ * @property stravaImportsActivities - Whether new Strava activities are imported automatically.
  * @property stravaRevokedAt - When Strava access ended because it was revoked on Strava, or `null`.
  * @property stravaDataDeletionAt - When Strava-synced activities and gear are deleted unless Strava is
  *   reconnected, or `null`.
  * @property garminLinked - Whether a Garmin Connect account is connected.
+ * @property garminImportsActivities - Whether new Garmin Connect activities are imported automatically.
  * @property photoPath - Backend-issued photo URL, or `null` when unset.
  * @property avatarUrl - Servable avatar URL derived from `photoPath`, or `null`.
  * @property privacy - The user's privacy preferences.
@@ -122,9 +124,11 @@ export interface ProfileDetails {
   mfaEnabled: boolean
   integrationsVersion: number
   stravaLinked: boolean
+  stravaImportsActivities: boolean
   stravaRevokedAt: string | null
   stravaDataDeletionAt: string | null
   garminLinked: boolean
+  garminImportsActivities: boolean
   photoPath: string | null
   avatarUrl: string | null
   privacy: PrivacySettings

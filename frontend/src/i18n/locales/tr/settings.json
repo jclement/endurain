@@ -1055,6 +1055,8 @@
     "unlink": "Bağlantıyı kes",
     "retrieveActivities": "Etkinlikleri al",
     "retrieveGear": "Ekipmanı al",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Entegrasyonlarınız yüklenemedi",
       "description": "Bir şeyler ters gitti. Tekrar deneyebilirsiniz."

@@ -1055,6 +1055,8 @@
     "unlink": "Koppla bort",
     "retrieveActivities": "Hämta aktiviteter",
     "retrieveGear": "Hämta utrustning",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Kunde inte ladda dina integrationer",
       "description": "Något gick fel. Du kan försöka igen."

@@ -27,11 +27,13 @@ class ActivityProvider:
         name: Stable provider identifier, used for logging and de-duplication.
         fetch_window: Fetches one time window for one user.
         linked_user_ids: Pages through the users who linked this provider.
+        imports_activities: Whether a user wants its new activities imported automatically.
     """
 
     name: str
     fetch_window: activity_ingestion_contracts.FetchWindow
     linked_user_ids: activity_ingestion_contracts.LinkedUserIds
+    imports_activities: activity_ingestion_contracts.ImportsActivities
 
 
 _providers: dict[str, ActivityProvider] = {}

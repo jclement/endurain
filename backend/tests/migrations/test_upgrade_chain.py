@@ -11,7 +11,7 @@ from tests._helpers import alembic_chain
 
 _RETIREMENT_REVISION = "50ac9225ce4f"
 #: The head: the owg fork's newest revision, on top of upstream's ``a7d3e91c5b20``.
-_HEAD_REVISION = "e3a9c27d5f18"
+_HEAD_REVISION = "b6d18e4f2a97"
 #: The revision before the one that builds ``ix_activities_user_id_start_time``.
 _BEFORE_START_TIME_INDEX = "9e3b7a2c5d18"
 _START_TIME_INDEX = "ix_activities_user_id_start_time"
@@ -212,6 +212,9 @@ def test_the_baseline_alone_differs_from_the_models_only_where_v0_22_changes_the
         ("add_column", "users_default_gear", "unicycle_gear_id"),
         ("add_column", "users_default_gear", "mountain_unicycle_gear_id"),
         ("add_column", "activities", "sport_profile_name"),
+        # owg fork: the automatic import switches.
+        ("add_column", "users_integrations", "strava_import_activities"),
+        ("add_column", "users_integrations", "garminconnect_import_activities"),
     }
     # The baseline still holds the import record that v0.22 drops.
     assert removed == {("remove_column", "activities", "import_info")}

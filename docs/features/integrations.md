@@ -51,11 +51,13 @@ sequenceDiagram
 
 | What | Automatically | On request |
 | ---- | ------------- | ---------- |
-| Activities | On startup and every hour, the last 24 hours | **Retrieve activities**, for the last N days or a date range |
+| Activities | On startup and every hour, the last 24 hours, unless you turn it off | **Retrieve activities**, for the last N days or a date range |
 | Health data | On startup and every 4 hours, the last day | **Retrieve health data**, for a range of at most 31 days |
 | Gear | Never | **Retrieve gear** |
 
 The buttons start a background job and return at once. A sync of a kind that is already pending is refused, and you can start only a few syncs per minute, because each one makes several calls to Garmin. Health data is imported as it is: Endurain does not calculate [sleep scores](sleep-scoring.md) for sleep that comes from Garmin Connect.
+
+Turn off **Import new activities automatically** on the Garmin Connect card if another app already brings your activities in. Health data still syncs, and **Retrieve activities** still works.
 
 Duplicates are skipped by Garmin's activity id, so retrieving the same range twice is safe. See [Importing data](importing.md#duplicate-detection).
 
@@ -99,8 +101,10 @@ Open **Settings → Integrations → Strava → Connect**, enter the client ID a
 
 | What | Automatically | On request |
 | ---- | ------------- | ---------- |
-| Activities | On startup and every hour, the last 24 hours | **Retrieve activities**, for the last N days or a date range |
+| Activities | On startup and every hour, the last 24 hours, unless you turn it off | **Retrieve activities**, for the last N days or a date range |
 | Gear | Never | **Retrieve gear** |
+
+Turn off **Import new activities automatically** on the Strava card if another app already brings your activities in. Strava stays connected, nothing is deleted, and **Retrieve activities** still works.
 
 Strava's rate limits are per application. When one is hit, Endurain stops calling Strava with that application (client ID) until it expires, and tells you to try again later. Each user connects with their own application, so only that user's syncs pause. Duplicates are skipped by Strava's activity id. To bring in your whole history, use a [Strava bulk export](importing.md#importing-data-from-a-strava-bulk-export-beta) instead of syncing.
 

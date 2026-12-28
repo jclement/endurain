@@ -79,7 +79,12 @@ class TestArchiveContents:
         entries = _build(committed_sessions, storage, owner.id)
 
         assert _rows(entries, "data/user_integrations.json") == [
-            {"strava_sync_gear": True, "garminconnect_sync_gear": False}
+            {
+                "strava_sync_gear": True,
+                "strava_import_activities": True,
+                "garminconnect_sync_gear": False,
+                "garminconnect_import_activities": True,
+            }
         ]
         assert "secret" not in b"".join(entries.values()).decode(errors="ignore")
 

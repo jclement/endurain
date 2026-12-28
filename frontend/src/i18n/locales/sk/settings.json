@@ -1055,6 +1055,8 @@
     "unlink": "Odpojiť",
     "retrieveActivities": "Načítať aktivity",
     "retrieveGear": "Načítať vybavenie",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Vaše integrácie sa nepodarilo načítať",
       "description": "Niečo sa pokazilo. Môžete to skúsiť znova."

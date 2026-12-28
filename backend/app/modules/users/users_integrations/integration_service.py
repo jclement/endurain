@@ -148,6 +148,22 @@ def set_garminconnect_sync_gear(user_id: uuid.UUID, sync_gear: bool, db: Session
     user_integrations_crud.set_user_garminconnect_sync_gear(user_id, sync_gear, db)
 
 
+def set_garminconnect_import_activities(user_id: uuid.UUID, enabled: bool, db: Session, *, if_match: str) -> None:
+    """Set whether a user's new Garmin Connect activities are imported automatically.
+
+    Args:
+        user_id: The user whose preference to set.
+        enabled: Whether to import new activities automatically.
+        db: Database session.
+        if_match: The ``If-Match`` precondition.
+
+    Raises:
+        NotFoundError: If the user has no integrations.
+        PreconditionFailedError: When ``if_match`` does not name the row's version.
+    """
+    user_integrations_crud.set_user_garminconnect_import_activities(user_id, enabled, db, if_match=if_match)
+
+
 def list_user_ids_with_garminconnect_linked(after_id: uuid.UUID | None, limit: int, db: Session) -> list[uuid.UUID]:
     """List the users who have linked Garmin Connect, ascending, a page at a time.
 
@@ -255,6 +271,22 @@ def set_strava_sync_gear(user_id: uuid.UUID, sync_gear: bool, db: Session) -> No
         NotFoundError: If the user has no integrations.
     """
     user_integrations_crud.set_user_strava_sync_gear(user_id, sync_gear, db)
+
+
+def set_strava_import_activities(user_id: uuid.UUID, enabled: bool, db: Session, *, if_match: str) -> None:
+    """Set whether a user's new Strava activities are imported automatically.
+
+    Args:
+        user_id: The user whose preference to set.
+        enabled: Whether to import new activities automatically.
+        db: Database session.
+        if_match: The ``If-Match`` precondition.
+
+    Raises:
+        NotFoundError: If the user has no integrations.
+        PreconditionFailedError: When ``if_match`` does not name the row's version.
+    """
+    user_integrations_crud.set_user_strava_import_activities(user_id, enabled, db, if_match=if_match)
 
 
 def list_user_ids_with_strava_linked(after_id: uuid.UUID | None, limit: int, db: Session) -> list[uuid.UUID]:

@@ -15,7 +15,7 @@ from tests._helpers import database as test_database
 _USER_ID = uuid.UUID("00000000-0000-4000-8000-0000000000d1")
 
 
-def _register(name: str, error: BaseException | None, asked: list[str]) -> None:
+def _register(name: str, error: BaseException | None, asked: list[str], *, imports: bool = True) -> None:
     def fetch_window(user_id, window_start, window_end):
         asked.append(name)
         if error is not None:
@@ -23,12 +23,33 @@ def _register(name: str, error: BaseException | None, asked: list[str]) -> None:
         return []
 
     ingestion_provider_registry.register(
-        ingestion_provider_registry.ActivityProvider(name, fetch_window, lambda *_args, **_kwargs: iter(()))
+        ingestion_provider_registry.ActivityProvider(
+            name, fetch_window, lambda *_args, **_kwargs: iter(()), lambda _user_id: imports
+        )
     )
 
 
 def _failures(app_log) -> list[logging.LogRecord]:
     return [record for record in app_log.records if record.getMessage().startswith("Provider refresh failed")]
+
+
+class TestAnAutomaticImportTurnedOff:
+    def test_a_refresh_of_every_provider_skips_it(self, providers):
+        asked: list[str] = []
+        _register("off", None, asked, imports=False)
+        _register("on", None, asked)
+
+        assert refresh_entry_service.sync_linked_providers(_USER_ID) == []
+
+        assert asked == ["on"]
+
+    def test_a_refresh_that_names_it_still_asks_it(self, providers):
+        asked: list[str] = []
+        _register("off", None, asked, imports=False)
+
+        refresh_entry_service.sync_linked_providers(_USER_ID, provider="off")
+
+        assert asked == ["off"]
 
 
 class TestAFailingProvider:

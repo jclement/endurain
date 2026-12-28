@@ -6,7 +6,9 @@ from fastapi import APIRouter, Request, Response, Security, status
 
 import core.date_range as core_date_range
 import core.dependencies as core_dependencies
+import core.etag as core_etag
 import core.location as core_location
+import core.openapi_contract as core_openapi_contract
 import core.rate_limit as core_rate_limit
 import modules.activities.activity.dependencies as activity_dependencies
 import modules.activities.activity_ingestion.constants as activity_ingestion_constants
@@ -67,6 +69,31 @@ def garminconnect_mfa_code(
 ) -> None:
     """Hand the MFA code to the Garmin Connect login waiting for it."""
     garmin_link_service.submit_mfa_code(token_user_id, mfa_request.mfa_code, mfa_codes, link_states)
+
+
+@router.put(
+    "/activity-import",
+    response_model=None,
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={204: {"headers": core_openapi_contract.ETAG_HEADERS}},
+    dependencies=[Security(auth_dependencies.check_scopes, scopes=["account:integrations"])],
+)
+@core_rate_limit.limiter.limit(core_rate_limit.WRITE)
+def garminconnect_set_activity_import(
+    request: Request,
+    activity_import: garmin_schema.GarminActivityImport,
+    token_user_id: auth_dependencies.CurrentUserId,
+    db: core_dependencies.DbSession,
+    response: Response,
+    if_match: core_dependencies.IfMatch,
+) -> None:
+    """Turn the automatic import of new Garmin Connect activities on or off.
+
+    While it is off, the hourly sync and `POST /activities/refresh` skip Garmin Connect; `POST /garmin/activities` still
+    imports the date range it is given. Send the `integrations_version` the client read in `If-Match`.
+    """
+    version = garmin_service.set_activity_import(token_user_id, activity_import.enabled, db, if_match=if_match)
+    core_etag.set_etag(response, version)
 
 
 @router.post(

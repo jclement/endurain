@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String
+from sqlalchemy import JSON, DateTime, ForeignKey, String, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base
@@ -25,10 +25,14 @@ class UsersIntegrations(Base):
         strava_revoked_at: When Strava refused the refresh token,
             ``None`` while access is intact.
         strava_sync_gear: Enable Strava gear synchronization.
+        strava_import_activities: Import new Strava activities
+            automatically.
         garminconnect_token: Garmin Connect token
             data.
         garminconnect_sync_gear: Enable Garmin Connect gear
             synchronization.
+        garminconnect_import_activities: Import new Garmin
+            Connect activities automatically.
     """
 
     __tablename__ = "users_integrations"
@@ -82,6 +86,12 @@ class UsersIntegrations(Base):
         default=False,
         comment="Whether Strava gear is to be synced",
     )
+    strava_import_activities: Mapped[bool] = mapped_column(
+        nullable=False,
+        default=True,
+        server_default=true(),
+        comment="Whether new Strava activities are imported automatically",
+    )
     garminconnect_token: Mapped[dict[str, Any] | None] = mapped_column(
         JSON,
         default=None,
@@ -92,6 +102,12 @@ class UsersIntegrations(Base):
         nullable=False,
         default=False,
         comment="Whether Garmin Connect gear is to be synced",
+    )
+    garminconnect_import_activities: Mapped[bool] = mapped_column(
+        nullable=False,
+        default=True,
+        server_default=true(),
+        comment="Whether new Garmin Connect activities are imported automatically",
     )
 
     version: Mapped[int] = mapped_column(

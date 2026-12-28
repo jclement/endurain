@@ -1055,6 +1055,8 @@
     "unlink": "Koble fra",
     "retrieveActivities": "Hent aktiviteter",
     "retrieveGear": "Hent utstyr",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Kunne ikke laste integrasjonene dine",
       "description": "Noe gikk galt. Du kan prøve igjen."

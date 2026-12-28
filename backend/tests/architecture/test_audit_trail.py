@@ -28,6 +28,7 @@ _ACTION_MODULES = tuple(_dotted(path) for path in sorted(_MODULES_ROOT.rglob("au
 
 #: Why a write route records no audit action; the routes below cite these, or say why in their own words.
 _PERSONAL = "the user's own personal record, not security-relevant"
+_IMPORT_SWITCH = "turns the user's own automatic import on or off; the account link and its access stay as they are"
 _ROUTINE = "routine sync or refresh, traced by its events"
 _NO_ACCESS = "grants or removes no access: a follow request or its decline"
 _CONTENT = "user-generated content on an activity the caller may read; grants or removes no access"
@@ -262,6 +263,7 @@ _UNAUDITED_WRITES: dict[tuple[str, str], str] = {
         "garminconnect_mfa_code",
     ): "hands an MFA code to a pending Garmin link; the link itself is audited by garminconnect_link",
     ("garmin/router.py", "garminconnect_retrieve_activities_days"): _ROUTINE,
+    ("garmin/router.py", "garminconnect_set_activity_import"): _IMPORT_SWITCH,
     ("garmin/router.py", "garminconnect_refetch_activity_file"): _ROUTINE,
     ("garmin/router.py", "garminconnect_retrieve_gear"): _ROUTINE,
     ("garmin/router.py", "garminconnect_retrieve_health_days"): _ROUTINE,
@@ -274,6 +276,7 @@ _UNAUDITED_WRITES: dict[tuple[str, str], str] = {
         "strava_begin_state",
     ): "stores a one-time OAuth correlation state; the link it starts is audited by strava_link",
     ("strava/router.py", "strava_retrieve_activities_days"): _ROUTINE,
+    ("strava/router.py", "strava_set_activity_import"): _IMPORT_SWITCH,
     ("strava/router.py", "strava_retrieve_gear"): _ROUTINE,
     (
         "users/users_profile/router.py",

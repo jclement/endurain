@@ -1055,6 +1055,8 @@
     "unlink": "Katkaise yhteys",
     "retrieveActivities": "Hae aktiviteetit",
     "retrieveGear": "Hae varusteet",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Integraatioitasi ei voitu ladata",
       "description": "Jokin meni pieleen. Voit yrittää uudelleen."

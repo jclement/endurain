@@ -1055,6 +1055,8 @@
     "unlink": "Odklopi",
     "retrieveActivities": "Pridobi aktivnosti",
     "retrieveGear": "Pridobi opremo",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Tvojih integracij ni bilo mogoče naložiti",
       "description": "Prišlo je do napake. Poskusi znova."

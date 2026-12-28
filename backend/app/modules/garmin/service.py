@@ -19,6 +19,7 @@ import sqlalchemy.exc
 from sqlalchemy.orm import Session
 
 import core.database as core_database
+import core.etag as core_etag
 import core.exceptions as core_exceptions
 import core.logger as core_logger
 import modules.auth.identity_providers.constants as identity_providers_constants
@@ -310,6 +311,52 @@ def save_refreshed_token(user_id: uuid.UUID, session: GarminSession) -> None:
             exc_info=err,
             extra=core_logger.context(user_id=user_id),
         )
+
+
+def set_activity_import(user_id: uuid.UUID, enabled: bool, db: Session, *, if_match: str) -> int:
+    """Set whether the user's new Garmin Connect activities are imported automatically, and commit.
+
+    Args:
+        user_id: The authenticated user.
+        enabled: Whether to import new activities automatically.
+        db: Database session.
+        if_match: The ``If-Match`` precondition.
+
+    Returns:
+        The integrations' new version, which a later write echoes in ``If-Match``.
+
+    Raises:
+        NotFoundError: If the user has no integrations.
+        PreconditionFailedError: If the integrations changed since the client read them.
+    """
+    with core_etag.refuse_stale_write(
+        db,
+        "Integrations",
+        lambda: user_integrations_integration.get_user_integrations(user_id, db) is not None,
+        "User integrations not found",
+    ):
+        user_integrations_integration.set_garminconnect_import_activities(user_id, enabled, db, if_match=if_match)
+        db.commit()
+    logger.info(
+        "Garmin Connect automatic activity import set", extra=core_logger.context(user_id=user_id, enabled=enabled)
+    )
+    return user_integrations_integration.require_user_integrations(user_id, db).version
+
+
+def imports_activities(user_id: uuid.UUID) -> bool:
+    """Return whether the user's new Garmin Connect activities are imported automatically.
+
+    Opens a short session of its own.
+
+    Args:
+        user_id: The user to look up.
+
+    Returns:
+        False when the user turned the automatic import off or has no integrations.
+    """
+    with core_database.SessionLocal() as db:
+        user_integrations = user_integrations_integration.get_user_integrations(user_id, db)
+    return user_integrations is not None and user_integrations.garminconnect_import_activities
 
 
 def linked_user_ids(after_id: uuid.UUID | None, limit: int) -> list[uuid.UUID]:

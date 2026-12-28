@@ -2,10 +2,22 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, StrictBool, field_validator
 
 import core.job_status as core_job_status
 import modules.garmin.constants as garmin_constants
+
+
+class GarminActivityImport(BaseModel):
+    """Whether new Garmin Connect activities are imported automatically.
+
+    Attributes:
+        enabled: Whether the hourly sync and a refresh import them. A date range asked for is always imported.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: StrictBool = Field(..., description="Whether new activities are imported automatically")
 
 
 class GarminLogin(BaseModel):

@@ -121,7 +121,7 @@ Poll `GET /jobs/{job_id}` and read `files_done` and `files_failed` against `file
 
 ### Provider refresh and range sync
 
-`POST /activities/refresh` queues a sync of the last 24 hours from the providers you have linked. `POST /garmin/activities` and `POST /strava/activities` take `start_date` and `end_date` (query parameters) and queue a sync of that range. The range may not be longer than 366 days or end in the future, or it is `400`, and a range that starts after its end is `422`. A longer history is imported with several requests.
+`POST /activities/refresh` queues a sync of the last 24 hours from the providers you have linked, except one whose automatic import you turned off (`PUT /garmin/activity-import`, `PUT /strava/activity-import`). `POST /garmin/activities` and `POST /strava/activities` take `start_date` and `end_date` (query parameters) and queue a sync of that range. The range may not be longer than 366 days or end in the future, or it is `400`, and a range that starts after its end is `422`. A longer history is imported with several requests.
 
 ## Provider links and syncs
 

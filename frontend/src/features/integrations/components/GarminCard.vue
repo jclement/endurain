@@ -8,6 +8,7 @@ import type { IdpReauth, StepUpInput } from '@/features/security/types'
 import type { IdpStepUpResume } from '@/features/security/composables/useIdpStepUp'
 
 import GarminLoginDialog from '@/features/integrations/components/GarminLoginDialog.vue'
+import ActivityImportSwitch from '@/features/integrations/components/ActivityImportSwitch.vue'
 import RetrieveRangeDialog from '@/features/integrations/components/RetrieveRangeDialog.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -43,6 +44,10 @@ import {
 const props = defineProps<{
   /** Whether a Garmin Connect account is currently connected. */
   linked: boolean
+  /** Whether new activities are imported automatically. */
+  importsActivities: boolean
+  /** The integrations row version the profile was read at, sent as `If-Match`. */
+  integrationsVersion: number
   /** The identity-provider sign-in the browser just returned from, if any. */
   resume: IdpStepUpResume | null
 }>()
@@ -183,6 +188,13 @@ function confirmUnlink(stepUp: StepUpInput): void {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+
+    <ActivityImportSwitch
+      v-if="props.linked"
+      provider="garmin"
+      :enabled="props.importsActivities"
+      :integrations-version="props.integrationsVersion"
+    />
 
     <GarminLoginDialog v-model:open="isConnectOpen" />
 

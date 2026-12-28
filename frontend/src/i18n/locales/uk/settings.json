@@ -1055,6 +1055,8 @@
     "unlink": "Відключити",
     "retrieveActivities": "Отримати активності",
     "retrieveGear": "Отримати спорядження",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Не вдалося завантажити ваші інтеграції",
       "description": "Щось пішло не так. Ви можете спробувати ще раз."

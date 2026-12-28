@@ -1055,6 +1055,8 @@
     "unlink": "Verbreken",
     "retrieveActivities": "Activiteiten ophalen",
     "retrieveGear": "Uitrusting ophalen",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Integraties konden niet worden geladen",
       "description": "Er is iets misgegaan. Je kunt het opnieuw proberen."

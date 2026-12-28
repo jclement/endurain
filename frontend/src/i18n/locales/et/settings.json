@@ -1055,6 +1055,8 @@
     "unlink": "Katkesta ühendus",
     "retrieveActivities": "Hangi tegevused",
     "retrieveGear": "Hangi varustus",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Sinu integratsioone ei õnnestunud laadida",
       "description": "Midagi läks valesti. Võid uuesti proovida."

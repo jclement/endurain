@@ -403,6 +403,27 @@ def set_user_strava_sync_gear(user_id: uuid.UUID, strava_sync_gear: bool, db: Se
     db.refresh(db_user_integrations)
 
 
+def set_user_strava_import_activities(user_id: uuid.UUID, enabled: bool, db: Session, *, if_match: str) -> None:
+    """Set whether a user's new Strava activities are imported automatically (flushed, not committed).
+
+    Args:
+        user_id: The ID of the user.
+        enabled: Whether to import new activities automatically.
+        db: SQLAlchemy database session.
+        if_match: The ``If-Match`` precondition.
+
+    Raises:
+        NotFoundError: If the user has no integrations.
+        PreconditionFailedError: When ``if_match`` does not name the row's version.
+    """
+    db_user_integrations = _lock_user_integrations_or_404(user_id, db)
+    core_etag.require_if_match(if_match, db_user_integrations.version, "Integrations")
+
+    db_user_integrations.strava_import_activities = enabled
+
+    db.flush()
+
+
 def link_garminconnect_account(
     user_id: uuid.UUID,
     token: dict[str, Any],
@@ -447,6 +468,27 @@ def set_user_garminconnect_sync_gear(user_id: uuid.UUID, garminconnect_sync_gear
 
     db.flush()
     db.refresh(db_user_integrations)
+
+
+def set_user_garminconnect_import_activities(user_id: uuid.UUID, enabled: bool, db: Session, *, if_match: str) -> None:
+    """Set whether a user's new Garmin Connect activities are imported automatically (flushed, not committed).
+
+    Args:
+        user_id: The ID of the user.
+        enabled: Whether to import new activities automatically.
+        db: SQLAlchemy database session.
+        if_match: The ``If-Match`` precondition.
+
+    Raises:
+        NotFoundError: If the user has no integrations.
+        PreconditionFailedError: When ``if_match`` does not name the row's version.
+    """
+    db_user_integrations = _lock_user_integrations_or_404(user_id, db)
+    core_etag.require_if_match(if_match, db_user_integrations.version, "Integrations")
+
+    db_user_integrations.garminconnect_import_activities = enabled
+
+    db.flush()
 
 
 def unlink_garminconnect_account(user_id: uuid.UUID, db: Session) -> None:

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
 
 import type {
+  ActivityImportProvider,
   ActivityRefreshJob,
   DateRange,
   GarminLinkStatus,
@@ -16,6 +17,7 @@ import { useJobQuery } from '@/composables/useJobQuery'
 import { useToasts } from '@/composables/useToasts'
 import { followJob, JobTimeoutError, runningJobId, seedJob } from '@/services/jobStatus'
 import { queryKeys } from '@/services/queryKeys'
+import { setActivityImport } from '@/features/integrations/services/activityImport'
 import {
   linkGarmin,
   retrieveGarminActivities,
@@ -81,6 +83,20 @@ export function useRetrievalOutcome(provider: string) {
   }
 
   return { follow, resumeOnConflict }
+}
+
+/**
+ * Turns the automatic import of a provider's new activities on or off. The profile is refetched
+ * either way, so the switch shows what the server holds and a retry starts from its version.
+ *
+ * @param provider - The provider whose import to set.
+ */
+export function useSetActivityImportMutation(provider: ActivityImportProvider) {
+  const client = useQueryClient()
+  return useMutation<void, Error, { enabled: boolean; version: number }>({
+    mutationFn: ({ enabled, version }) => setActivityImport(provider, enabled, version),
+    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.profile.all() }),
+  })
 }
 
 /** Imports Strava activities for a date window (background task on the server). */

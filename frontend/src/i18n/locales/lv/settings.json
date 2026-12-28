@@ -1055,6 +1055,8 @@
     "unlink": "Atvienot",
     "retrieveActivities": "Iegūt aktivitātes",
     "retrieveGear": "Iegūt inventāru",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Neizdevās ielādēt jūsu integrācijas",
       "description": "Kaut kas nogāja greizi. Varat mēģināt vēlreiz."

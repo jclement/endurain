@@ -1055,6 +1055,8 @@
     "unlink": "Rozłącz",
     "retrieveActivities": "Pobierz aktywności",
     "retrieveGear": "Pobierz sprzęt",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Nie udało się wczytać integracji",
       "description": "Coś poszło nie tak. Możesz spróbować ponownie."

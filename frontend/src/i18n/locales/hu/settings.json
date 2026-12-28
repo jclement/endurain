@@ -1055,6 +1055,8 @@
     "unlink": "Lecsatlakozás",
     "retrieveActivities": "Tevékenységek lekérése",
     "retrieveGear": "Felszerelés lekérése",
+    "autoImport": "Import new activities automatically",
+    "autoImportError": "Couldn't change the automatic import. Please try again.",
     "loadError": {
       "title": "Nem sikerült betölteni az integrációidat",
       "description": "Valami hiba történt. Megpróbálhatod újra."

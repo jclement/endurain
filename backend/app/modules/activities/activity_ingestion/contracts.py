@@ -51,6 +51,9 @@ FetchWindow = Callable[
 #: linked user instead of walking every user.
 LinkedUserIds = Callable[[uuid.UUID | None, int], list[uuid.UUID]]
 
+#: Whether a user wants this provider's new activities imported without asking for them.
+ImportsActivities = Callable[[uuid.UUID], bool]
+
 
 def apply_bulk_import_metadata(
     activity: activity_contracts.ActivityCore,
